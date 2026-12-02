@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tastie — React toasts with crunch</title>
+<meta name="description" content="Animated React toast notifications with spring motion, morphing states and synthesized sound.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Inter+Tight:wght@500;600&display=swap" rel="stylesheet">
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
+    "htm": "https://esm.sh/htm@3.1.1",
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Tastie home">
+    <span class="brand-mark" aria-hidden="true"></span>tastie
+  </a>
+  <nav>
+    <a href="#features">Sounds</a>
+    <a href="#install">Install</a>
+    <span class="version">v0.2.0</span>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <h1 class="reveal">Toasts with <em>crunch.</em></h1>
+    <p class="lede reveal">Animated React notifications with sound. Try it below.</p>
+    <div class="get reveal">
+      <button class="cmd" type="button" data-copy="npm i tastie" aria-label="Copy install command">
+        <span class="cmd-prompt">$</span> npm i tastie
+        <span class="cmd-state" aria-hidden="true"></span>
+      </button>
+      <a class="download" href="../tastie-0.2.0.tgz" download>Download v0.2.0</a>
+    </div>
+    <div id="playground" class="reveal"></div>
+  </section>
+
+  <section id="features" class="sounds">
+    <h2>Every toast<br><em>has a sound.</em></h2>
+    <div class="cues" aria-label="Play the sound cues"></div>
+  </section>
+
+  <section id="install" class="install">
+    <h2>Mount once.<br><em>Toast anywhere.</em></h2>
+    <pre><code><span class="c">// app.jsx</span>
+<span class="k">import</span> { tastie, Toaster } <span class="k">from</span> <span class="s">"tastie"</span>;
+
+<span class="k">export default function</span> <span class="f">App</span>() {
+  <span class="k">return</span> (
+    &lt;&gt;
+      &lt;<span class="f">Toaster</span> position=<span class="s">"top-center"</span> /&gt;
+      &lt;button onClick={() =&gt; tastie.<span class="f">success</span>(<span class="s">"Changes saved"</span>)}&gt;Save&lt;/button&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>Tastie by Joshua Co</span>
+  <span>MIT License</span>
+</footer>
+
+<script type="module" src="scene.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

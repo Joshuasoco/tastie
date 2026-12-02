@@ -1,0 +1,30 @@
+0 verbose cli /opt/homebrew/Cellar/node/26.10.0_2/bin/node /opt/homebrew/bin/npm
+1 info using npm@11.19.1
+2 info using node@v26.10.0
+3 silly config load:file:/opt/homebrew/lib/node_modules/npm/npmrc
+4 silly config load:file:/Users/joshuaco/Documents/Codex/2026-11-30/https-sileo-aaryan-design-play-https/work/tastie-consumer/.npmrc
+5 silly config load:file:/Users/joshuaco/.npmrc
+6 silly config load:file:/Users/joshuaco/Documents/Codex/2026-11-30/https-sileo-aaryan-design-play-https/work/tastie-consumer/etc/npmrc
+7 verbose title npm install ./outputs/tastie-0.1.0.tgz /Users/joshuaco/Downloads/projects/Bubbles/node_modules/react /Users/joshuaco/Downloads/projects/Bubbles/node_modules/react-dom
+8 verbose argv "install" "--prefix" "./work/tastie-consumer" "--offline" "--no-audit" "--no-fund" "--ignore-scripts" "--cache" "./work/npm-cache" "./outputs/tastie-0.1.0.tgz" "/Users/joshuaco/Downloads/projects/Bubbles/node_modules/react" "/Users/joshuaco/Downloads/projects/Bubbles/node_modules/react-dom"
+9 verbose logfile logs-max:10 dir:/Users/joshuaco/Documents/Codex/2026-11-30/https-sileo-aaryan-design-play-https/work/npm-cache/_logs/2026-11-30T15_06_55_620Z-
+10 verbose logfile /Users/joshuaco/Documents/Codex/2026-11-30/https-sileo-aaryan-design-play-https/work/npm-cache/_logs/2026-11-30T15_06_55_620Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly install-scripts no package.json at prefix Could not read package.json: Error: ENOENT: no such file or directory, open '/Users/joshuaco/Documents/Codex/2026-11-30/https-sileo-aaryan-design-play-https/work/tastie-consumer/package.json'
+13 silly packumentCache heap:2248146944 maxSize:562036736 maxEntrySize:281018368
+14 silly idealTree buildDeps
+15 silly fetch manifest tastie@file:../../outputs/tastie-0.1.0.tgz
+16 silly placeDep ROOT react@19.2.6 OK for:  want: file:../../../../../../Downloads/projects/Bubbles/node_modules/react
+17 silly placeDep ROOT react-dom@19.2.6 OK for:  want: file:../../../../../../Downloads/projects/Bubbles/node_modules/react-dom
+18 silly placeDep ROOT tastie@0.1.0 OK for:  want: file:../../outputs/tastie-0.1.0.tgz
+19 silly reify moves {}
+20 http cache tastie@file:/Users/joshuaco/Documents/Codex/2026-11-30/https-sileo-aaryan-design-play-https/outputs/tastie-0.1.0.tgz 0ms (cache hit)
+21 silly ADD node_modules/tastie
+22 silly ADD node_modules/react-dom
+23 silly ADD node_modules/react
+24 verbose cwd /Users/joshuaco/Documents/Codex/2026-11-30/https-sileo-aaryan-design-play-https
+25 verbose os Darwin 25.6.0
+26 verbose node v26.10.0
+27 verbose npm  v11.19.1
+28 verbose exit 0
+29 info ok

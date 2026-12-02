@@ -1,0 +1,1513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tastie</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --ink: #171717;
+  --muted: #636363;
+  --line: #e6e6e6;
+  --soft: #f3f3f3;
+  --surface: #fafafa;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; -webkit-user-select: none; user-select: none; }
+:where(button, input, select, textarea, a, pre, [tabindex]):focus-visible {
+  outline: 2px solid #767676; outline-offset: 3px;
+}
+button, a { -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+.shell { width: min(100% - 48px, 960px); margin-inline: auto; }
+.site-header { border-bottom: 1px solid var(--line); }
+.header-inner { min-height: 63px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.wordmark { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 650; }
+.mark { width: 27px; height: 27px; border-radius: 8px; background: var(--ink); color: white; display: grid; place-items: center; }
+.mark svg { width: 18px; height: 18px; }
+.byline { color: var(--muted); font-size: 13px; }
+main.shell { padding-block: 49px 38px; }
+.intro { text-align: center; margin-bottom: 32px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(40px, 6vw, 62px); font-weight: 620; line-height: 1; letter-spacing: -.065em; }
+.intro p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 12px auto 0; max-width: 36ch; }
+.workspace { display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1fr); column-gap: 30px; row-gap: 26px; align-items: start; }
+.preview { grid-column: 1 / -1; min-width: 0; border: 1px solid var(--line); border-radius: 16px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+h2 { font-size: 14px; letter-spacing: -.018em; font-weight: 640; }
+.preview-bar { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px 12px; padding: 10px 13px 12px 16px; }
+.preview-controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; justify-content: end; }
+.volume { width: 84px; accent-color: var(--ink); }
+.volume:disabled, .sound:disabled { opacity: .45; cursor: default; }
+.saved { margin-top: 24px; }
+.saved-form { display: flex; gap: 8px; margin-top: 10px; }
+.saved-form input { flex: 1; min-width: 0; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; background: var(--page); padding: 8px 10px; min-height: 38px; font-size: 13px; }
+.saved-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.saved-list li { display: inline-flex; border-radius: 999px; background: var(--soft); }
+.saved-list button { border: 0; background: transparent; color: var(--ink); font-size: 12px; font-weight: 550; min-height: 30px; border-radius: 999px; }
+.saved-list .apply { padding: 0 4px 0 12px; }
+.saved-list .remove { width: 28px; padding: 0; color: var(--muted); display: grid; place-items: center; }
+.saved-list .remove svg { width: 12px; height: 12px; }
+.saved .card-head { flex-wrap: wrap; }
+.saved-transfer { display: flex; gap: 6px; }
+.saved-transfer .subtle:disabled { opacity: .45; cursor: default; color: var(--muted); }
+.saved-feedback { margin-top: 8px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.saved-feedback:empty { display: none; }
+.saved-list button:hover { background: #e8e8e8; }
+.subtle { border: 0; background: transparent; padding: 5px 0 5px 6px; color: var(--muted); font-weight: 550; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
+.subtle:hover { color: var(--ink); }
+:where(.subtle, .button, .code-headline) svg { width: 14px; height: 14px; display: block; }
+.positions { display: flex; flex-wrap: wrap; gap: 5px; }
+.presets {
+  grid-column: 1 / -1; grid-row: 2; justify-self: start; max-width: 100%;
+  position: relative; isolation: isolate; display: flex; gap: 2px; padding: 3px;
+  border-radius: 999px; background: var(--soft); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .03);
+  overflow-x: auto; scrollbar-width: none;
+}
+.presets::-webkit-scrollbar { display: none; }
+.presets button {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none;
+  border: 0; border-radius: 999px; background: transparent; color: var(--muted);
+  padding: 6px 12px 6px 9px; min-height: 30px; font-size: 12px; font-weight: 560; white-space: nowrap;
+}
+.presets button svg { width: 14px; height: 14px; display: block; opacity: .8; }
+.presets button:hover { color: var(--ink); }
+.presets button[aria-pressed="true"] { color: white; }
+.preset-indicator {
+  position: absolute; z-index: -1; top: 3px; left: 0; height: calc(100% - 6px); width: var(--w, 0);
+  border-radius: 999px; background: var(--ink); transform: translateX(var(--x, 0));
+  box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 4px 10px rgb(0 0 0 / .12);
+  transition: transform 380ms cubic-bezier(.34, 1.3, .64, 1), width 380ms cubic-bezier(.34, 1.3, .64, 1);
+}
+.positions button {
+  border: 0; border-radius: 999px; background: var(--soft); color: var(--muted);
+  padding: 7px 12px; min-height: 32px; font-size: 12px; font-weight: 550; white-space: nowrap;
+}
+.positions button:hover { background: #e8e8e8; color: var(--ink); }
+.positions button[aria-pressed="true"] { background: var(--ink); color: white; }
+.outcome { color: var(--ink); background: var(--soft); border: 0; border-radius: 999px; min-height: 34px; padding: 0 7px 0 10px; font-size: 12px; }
+.button { border: 0; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; min-height: 34px; white-space: nowrap; font-weight: 620; font-size: 12px; }
+.play { background: var(--ink); color: white; }
+.play:hover { background: #383838; }
+.sound { background: var(--soft); color: var(--ink); }
+.sound[aria-pressed="false"] { color: var(--muted); }
+.sound:hover { background: #e8e8e8; }
+:where(.button, .presets button, .positions button, .outcome, .subtle) {
+  transition: background-color 150ms ease, color 150ms ease, transform 160ms cubic-bezier(.23, 1, .32, 1);
+}
+:where(.button, .presets button, .positions button):active { transform: scale(.96); }
+.play { box-shadow: 0 1px 2px rgb(0 0 0 / .14), inset 0 1px 0 rgb(255 255 255 / .12); }
+.stage {
+  position: relative; isolation: isolate; height: 211px; overflow: hidden;
+  background: radial-gradient(circle, #e2e2e2 1px, transparent 1.2px) 0 0 / 14px 14px, var(--surface);
+  border-block: 1px solid var(--line);
+}
+.stage::before {
+  content: ""; position: absolute; inset: 16px; pointer-events: none;
+  border: 1px dashed #dedede; border-radius: 11px;
+}
+.position-picker {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px 14px;
+  padding: 10px 13px 10px 16px;
+}
+.editor, .code { min-width: 0; }
+.editor .card-head, .code .card-head { min-height: 34px; margin-bottom: 10px; }
+.fields { display: grid; gap: 13px; }
+.field { display: grid; gap: 5px; min-width: 0; }
+.field label, .field-label { font-size: 12px; color: var(--muted); font-weight: 570; }
+.field :is(input:not([type="color"]), textarea, select), .color-field {
+  width: 100%; color: var(--ink); border: 1px solid var(--line); border-radius: 8px;
+  background: var(--page); padding: 8px 10px; min-height: 38px; font-size: 13px;
+}
+.field textarea { resize: vertical; min-height: 58px; }
+.field select { padding-right: 5px; }
+.field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.color-field { display: flex; align-items: center; gap: 7px; padding: 6px 8px; font-size: 12px; }
+.color-field input { cursor: pointer; padding: 0; width: 21px; height: 21px; border: 0; background: transparent; }
+.color-field input::-webkit-color-swatch-wrapper { padding: 0; }
+.color-field input::-webkit-color-swatch { border: 1px solid #0003; border-radius: 5px; }
+.color-field input::-moz-color-swatch { border: 1px solid #0003; border-radius: 5px; }
+.code .card-head { flex-wrap: wrap; }
+.code-headline { display: flex; align-items: center; gap: 6px; }
+.install { font-family: "SFMono-Regular", Consolas, monospace; font-weight: 550; }
+.code-headline svg { color: var(--muted); }
+.code-meta { display: flex; flex-wrap: wrap; justify-content: end; align-items: center; gap: 7px; }
+.copy-feedback { font-size: 11px; color: var(--muted); }
+.copy { color: var(--ink); background: var(--soft); }
+.copy:hover { background: #e8e8e8; }
+pre { margin: 0; padding: 12px 14px; min-height: 190px; max-height: 190px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; color: #555; background: var(--surface); font: 12px/1.6 "SFMono-Regular", Consolas, monospace; tab-size: 2; }
+code { font: inherit; }
+.code-key { color: var(--ink); font-weight: 680; }
+.code-literal { color: #3c634d; }
+.site-footer { border-top: 1px solid var(--line); padding-block: 14px 24px; color: var(--muted); font-size: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (max-width: 680px) {
+  .shell { width: calc(100% - 30px); }
+  .header-inner { min-height: 54px; }
+  main.shell { padding-block: 35px 28px; }
+  .intro { margin-bottom: 24px; }
+  .workspace { grid-template-columns: minmax(0, 1fr); row-gap: 22px; }
+  .preview-bar { grid-template-columns: 1fr auto; gap: 8px; padding: 10px 11px; }
+  .preview-controls { grid-column: 1 / -1; justify-content: end; }
+  .positions button { padding-inline: 9px; }
+  .presets { grid-row: 3; mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
+  .position-picker { padding-inline: 11px; justify-content: start; }
+  .stage { height: 198px; }
+  .toast { --edge: 20px; }
+  .stage::before { inset: 11px; }
+}
+@media (max-width: 365px) {
+  .sound-text { display: none; }
+  .copy-feedback { position: absolute; bottom: 100%; right: 0; background: white; padding: 4px; }
+  .code-meta { position: relative; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .progress { display: none; }
+}
+</style>
+<style id="toast-studio-css">
+.toast {
+  --edge: 26px; --join: 14px; --curve: at top left; --radius: 18px 18px 0 0;
+  --origin: right top; --offset: -8px;
+  --spring: cubic-bezier(.22, 1, .36, 1); --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --shadow: drop-shadow(0 1px 1px rgb(0 0 0 / .1)) drop-shadow(0 10px 22px rgb(0 0 0 / .17));
+  --reveal-from: inset(0 0 100% 0 round 0 0 17px 17px); --reveal-to: inset(0 0 0 0 round 0 0 17px 17px);
+  position: absolute; z-index: 1; inset: var(--edge) var(--edge) auto auto;
+  width: min(318px, calc(100% - 2 * var(--edge))); display: flex; flex-direction: column; align-items: end;
+  color: var(--toast-ink, white); filter: var(--shadow); transform-origin: var(--origin);
+  touch-action: pan-y;
+}
+@supports (animation-timing-function: linear(0, 1)) {
+  /* Critically-damped-ish spring (about 2% overshoot), smoother than a cubic overshoot. */
+  .toast { --spring: linear(0, 0.0355, 0.122, 0.2354, 0.3583, 0.4793, 0.5909, 0.6893, 0.7727, 0.841, 0.8951, 0.9366, 0.9673, 0.9891, 1.0037, 1.0128, 1.0177, 1.0197, 1.0197, 1.0184, 1.0163, 1.0139, 1.0115, 1.0091, 1); }
+}
+.toast[data-position^="bottom"] {
+  top: auto; bottom: var(--edge); flex-direction: column-reverse;
+  --curve: at bottom left; --radius: 0 0 18px 18px; --offset: 8px;
+  --reveal-from: inset(100% 0 0 0 round 17px 17px 0 0); --reveal-to: inset(0 0 0 0 round 17px 17px 0 0);
+}
+.toast[data-position$="left"] { left: var(--edge); right: auto; align-items: start; --origin: left top; }
+.toast[data-position$="center"] { inset-inline: 0; margin-inline: auto; align-items: center; --origin: center top; }
+.toast[data-position="bottom-right"] { --origin: right bottom; }
+.toast[data-position="bottom-left"] { --origin: left bottom; }
+.toast[data-position="bottom-center"] { --origin: center bottom; }
+.toast:is([data-phase="loading"], [data-phase="retrying"], [data-phase="delete"]) { --signal: #696969; }
+.toast[data-phase="error"] { --signal: #be354a; }
+.toast[data-phase="warning"] { --signal: #a8620a; }
+.toast[data-phase="info"] { --signal: #3563c9; }
+.toast:is([data-phase="success"], [data-phase="restored"]) { --signal: #268157; }
+.pill, .toast-body { background: var(--toast-fill, #1b1b1b); }
+.pill {
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 8px;
+  max-width: 100%; min-height: 39px; padding: 6px 7px 6px 8px; border-radius: 999px;
+  transform-origin: var(--origin);
+}
+.toast:has(.toast-body:not([hidden])) .pill { border-radius: var(--radius); max-width: calc(100% - 2 * var(--join)); }
+.toast:where(:has(.toast-body:not([hidden]))) .pill::before,
+.toast:where(:has(.toast-body:not([hidden]))) .pill::after {
+  content: ""; position: absolute; display: none; width: var(--join); height: var(--join);
+  bottom: 0; pointer-events: none;
+  background: radial-gradient(circle var(--join) var(--curve), transparent 97%, var(--toast-fill) 100%);
+}
+.toast[data-position^="bottom"] .pill::before, .toast[data-position^="bottom"] .pill::after { bottom: auto; top: 0; }
+.toast[data-position$="right"] .pill::before, .toast[data-position$="center"] .pill::before { display: block; right: 100%; }
+.toast[data-position$="left"] .pill::after, .toast[data-position$="center"] .pill::after { display: block; left: 100%; transform: scaleX(-1); }
+.pill strong { font-size: 12px; font-weight: 630; font-variant-numeric: tabular-nums; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.toast:is([data-phase="loading"], [data-phase="retrying"]) .pill strong {
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, color-mix(in srgb, var(--toast-ink, white) 50%, transparent) 38%, var(--toast-ink, white) 50%, color-mix(in srgb, var(--toast-ink, white) 50%, transparent) 62%);
+  background-size: 250% 100%;
+}
+.signal { position: relative; display: grid; place-items: center; border-radius: 50%; width: 23px; height: 23px; flex: none; color: white; background: var(--signal, #696969); }
+.signal svg { width: 13px; height: 13px; }
+.signal::before, .signal::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.signal::before { inset: -3px; border: 1.5px solid transparent; border-top-color: var(--toast-ink, white); opacity: 0; }
+.signal::after { inset: 0; background: var(--signal, #696969); opacity: 0; z-index: -1; }
+.dismiss { border: 0; display: grid; place-items: center; padding: 0; width: 25px; height: 25px; border-radius: 50%; color: inherit; background: transparent; flex: none; opacity: .72; transition: opacity 150ms ease, background-color 150ms ease, transform 160ms var(--ease-out); }
+.dismiss svg { width: 13px; height: 13px; transition: transform 240ms var(--ease-out); }
+.dismiss:active { transform: scale(.88); }
+.toast-body { width: 100%; border-radius: 17px; transform-origin: var(--origin); }
+.toast[data-position="top-left"] .toast-body { border-top-left-radius: 0; }
+.toast[data-position="top-right"] .toast-body { border-top-right-radius: 0; }
+.toast[data-position="bottom-left"] .toast-body { border-bottom-left-radius: 0; }
+.toast[data-position="bottom-right"] .toast-body { border-bottom-right-radius: 0; }
+.toast-copy { font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; padding: 11px 13px 13px; }
+.toast-copy p { white-space: pre-wrap; max-height: 4.35em; overflow: auto; opacity: .86; }
+.toast-action {
+  display: block; width: 100%; margin-top: 9px; font-size: 12px; font-weight: 620;
+  border: 0; color: inherit; background: color-mix(in srgb, currentColor 12%, transparent);
+  border-radius: 9px; padding: 7px 8px;
+  transition: background-color 150ms ease, transform 160ms var(--ease-out);
+}
+.toast-action:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) {
+  .dismiss:hover { opacity: 1; background: color-mix(in srgb, currentColor 12%, transparent); }
+  .dismiss:hover svg { transform: rotate(90deg); }
+  .toast-action:hover { background: color-mix(in srgb, currentColor 20%, transparent); }
+}
+.toast.is-playing { animation: toast-studio-arrive 600ms var(--spring) both, toast-studio-fade 220ms ease-out both; }
+.toast.is-playing[data-phase="error"] .pill { animation: toast-studio-shake 420ms ease-in-out 380ms; }
+.toast.is-settling[data-phase="error"] .pill { animation: toast-studio-shake 420ms ease-in-out; }
+.toast:is(.is-playing, .is-settling) .pill strong { animation: toast-studio-text 380ms var(--ease-out) 80ms both; }
+.toast:is([data-phase="loading"], [data-phase="retrying"]) .pill strong { animation: toast-studio-text 380ms var(--ease-out) 80ms both, toast-studio-shimmer 1.6s linear infinite; }
+.toast.is-playing .signal { animation: toast-studio-pop 480ms var(--spring) 60ms both; }
+.toast.is-settling .signal { animation: toast-studio-tick 360ms var(--spring) both; }
+.toast:is([data-phase="loading"], [data-phase="retrying"]) .signal::before { opacity: .85; animation: toast-studio-spin 760ms linear infinite; }
+.toast:is(.is-playing, .is-settling):not([data-phase="loading"], [data-phase="retrying"]) .signal::after { animation: toast-studio-ripple 700ms var(--ease-out) 180ms both; }
+.toast:is([data-phase="success"], [data-phase="restored"]):is(.is-playing, .is-settling) .signal path { stroke-dasharray: 1; animation: toast-studio-draw 340ms var(--ease-out) 200ms both; }
+.toast:is(.is-playing, .is-settling) .toast-body { animation: toast-studio-reveal 520ms var(--ease-out) 70ms both; }
+.toast:is(.is-playing, .is-settling) .toast-copy { animation: toast-studio-copy 420ms var(--ease-out) 160ms both; }
+.toast:is(.is-playing, .is-settling) .pill::before, .toast:is(.is-playing, .is-settling) .pill::after { animation: toast-studio-join 160ms ease-out 70ms both; }
+.toast.is-leaving { pointer-events: none; animation: toast-studio-leave 260ms cubic-bezier(.4, 0, .6, 1) both; }
+@keyframes toast-studio-arrive { from { transform: translateY(calc(var(--offset) * 1.5)) scale(.9); } }
+@keyframes toast-studio-fade { from { opacity: 0; } }
+@keyframes toast-studio-reveal { from { clip-path: var(--reveal-from); } to { clip-path: var(--reveal-to); } }
+@keyframes toast-studio-copy { from { opacity: 0; transform: translateY(calc(var(--offset) / 2)); } }
+@keyframes toast-studio-join { from { opacity: 0; } }
+@keyframes toast-studio-text { from { opacity: 0; transform: translateY(3px); } }
+@keyframes toast-studio-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes toast-studio-pop { from { opacity: 0; transform: scale(.4) rotate(-45deg); } }
+@keyframes toast-studio-tick { from { opacity: .4; transform: scale(.6); } }
+@keyframes toast-studio-spin { to { transform: rotate(1turn); } }
+@keyframes toast-studio-ripple { from { opacity: .5; transform: scale(1); } to { opacity: 0; transform: scale(1.75); } }
+@keyframes toast-studio-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes toast-studio-shake { 20% { transform: translateX(-4px); } 40% { transform: translateX(3.5px); } 60% { transform: translateX(-2.5px); } 80% { transform: translateX(1.5px); } }
+@keyframes toast-studio-leave { to { opacity: 0; transform: translateY(var(--offset)) scale(.94); } }
+.toast.is-leaving.is-quick { animation-duration: 150ms; }
+.progress { position: absolute; inset: auto 13px 2px; overflow: hidden; height: 2px; border-radius: 2px; background: color-mix(in srgb, currentColor 12%, transparent); }
+.progress::after { content: ""; display: block; width: 100%; height: 100%; transform-origin: left; background: currentColor; opacity: .68; animation: toast-studio-progress var(--progress-ms, 1.35s) var(--progress-ease, cubic-bezier(.4, 0, .2, 1)) both; }
+@keyframes toast-studio-progress { from { transform: scaleX(0); } }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="shell header-inner">
+    <div class="wordmark"><span class="mark" data-icon="mark" aria-hidden="true"></span>Tastie</div>
+    <span class="byline">By Joshua Co</span>
+  </div>
+</header>
+<main class="shell">
+  <div class="intro">
+    <h1>Tastie</h1>
+    <p>Preview a notification and copy it into your React app.</p>
+    <p><a href="tastie-0.2.0.tgz" download>Download the npm package</a></p>
+  </div>
+  <div class="workspace">
+    <section class="preview" aria-labelledby="preview-heading">
+      <div class="preview-bar">
+        <h2 id="preview-heading">Live preview</h2>
+        <div class="presets" id="presets" role="group" aria-label="Workflow preset">
+          <span class="preset-indicator" id="preset-indicator" aria-hidden="true"></span>
+          <button type="button" data-preset="upload" aria-pressed="true"><span data-icon="upload" aria-hidden="true"></span>Upload</button>
+          <button type="button" data-preset="delete" aria-pressed="false"><span data-icon="delete" aria-hidden="true"></span>Delete</button>
+          <button type="button" data-preset="retry" aria-pressed="false"><span data-icon="card" aria-hidden="true"></span>Payment</button>
+          <button type="button" data-preset="copy" aria-pressed="false"><span data-icon="link" aria-hidden="true"></span>Copy link</button>
+          <button type="button" data-preset="offline" aria-pressed="false"><span data-icon="offline" aria-hidden="true"></span>Offline</button>
+          <button type="button" data-preset="message" aria-pressed="false"><span data-icon="message" aria-hidden="true"></span>Message</button>
+          <button type="button" data-preset="storage" aria-pressed="false"><span data-icon="storage" aria-hidden="true"></span>Storage</button>
+        </div>
+        <div class="preview-controls">
+          <label class="sr-only" for="outcome">Upload result</label>
+          <select class="outcome" id="outcome"><option value="success">Success</option><option value="error">Failure</option></select>
+          <label class="sr-only" for="volume">Volume</label>
+          <input class="volume" id="volume" type="range" min="0" max="100" step="5" value="100">
+          <button class="button sound" id="test-sound" type="button"><span data-icon="play" aria-hidden="true"></span>Test sound</button>
+          <button class="button sound" id="sound" type="button" aria-label="Sound effects" aria-pressed="true">
+            <span id="sound-icon" data-icon="volume" aria-hidden="true"></span><span class="sound-text" id="sound-text">Sound on</span>
+          </button>
+          <button class="button play" id="play" type="button"><span data-icon="play" aria-hidden="true"></span>Play toast</button>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="toast" id="toast" data-position="top-center" data-phase="success" role="group" aria-label="Preview notification">
+          <div class="pill">
+            <span class="signal" id="signal" aria-hidden="true"></span>
+            <strong id="toast-title"></strong>
+            <div class="progress" id="progress" aria-hidden="true" hidden></div>
+            <button class="dismiss" type="button" id="dismiss" aria-label="Dismiss toast"><span data-icon="close" aria-hidden="true"></span></button>
+          </div>
+          <div class="toast-body" id="toast-body">
+            <div class="toast-copy">
+              <p id="toast-message" tabindex="0"></p>
+              <button class="toast-action" id="toast-action" type="button" hidden></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="position-picker" role="group" aria-labelledby="position-label">
+        <span class="field-label" id="position-label">Position</span>
+        <div class="positions" id="positions">
+          <button type="button" data-position="top-left" aria-pressed="false">Top left</button>
+          <button type="button" data-position="top-center" aria-pressed="true">Top center</button>
+          <button type="button" data-position="top-right" aria-pressed="false">Top right</button>
+          <button type="button" data-position="bottom-left" aria-pressed="false">Bottom left</button>
+          <button type="button" data-position="bottom-center" aria-pressed="false">Bottom center</button>
+          <button type="button" data-position="bottom-right" aria-pressed="false">Bottom right</button>
+        </div>
+      </div>
+      <span class="sr-only" id="announcement" role="status" aria-atomic="true"></span>
+    </section>
+    <section class="editor" aria-labelledby="editor-heading">
+      <div class="card-head">
+        <h2 id="editor-heading">Compose</h2>
+        <button class="subtle" id="reset" type="button"><span data-icon="reset" aria-hidden="true"></span>Reset</button>
+      </div>
+      <div class="fields">
+        <div class="field">
+          <label for="title">Title</label>
+          <input id="title" maxlength="72" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" maxlength="180" rows="2"></textarea>
+        </div>
+        <div class="field-pair">
+          <div class="field">
+            <label for="fill">Toast color</label>
+            <div class="color-field"><input type="color" id="fill" value="#1b1b1b"><span id="hex" aria-hidden="true">#1B1B1B</span></div>
+          </div>
+          <div class="field">
+            <label for="duration">Dismiss after</label>
+            <select id="duration">
+              <option value="3000">3 seconds</option><option value="6000">6 seconds</option>
+              <option value="10000">10 seconds</option><option value="sticky">Manual dismissal</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="saved">
+        <div class="card-head">
+          <h2 id="saved-heading">Saved presets</h2>
+          <div class="saved-transfer">
+            <button class="subtle" id="export-presets" type="button" disabled><span data-icon="save" aria-hidden="true"></span>Export JSON</button>
+            <button class="subtle" id="import-presets" type="button"><span data-icon="upload" aria-hidden="true"></span>Import JSON</button>
+            <input id="import-file" type="file" accept=".json,application/json" hidden>
+          </div>
+        </div>
+        <form class="saved-form" id="save-form">
+          <label class="sr-only" for="preset-name">Preset name</label>
+          <input id="preset-name" maxlength="32" autocomplete="off" placeholder="Brand success" required>
+          <button class="button copy" type="submit"><span data-icon="save" aria-hidden="true"></span>Save</button>
+        </form>
+        <ul class="saved-list" id="saved-list" aria-labelledby="saved-heading" hidden></ul>
+        <p class="saved-feedback" id="saved-feedback" role="status" aria-atomic="true"></p>
+      </div>
+    </section>
+    <section class="code" aria-labelledby="code-heading">
+      <div class="card-head">
+        <div class="code-headline"><span data-icon="code" aria-hidden="true"></span><h2 id="code-heading">React snippet</h2></div>
+        <div class="code-meta"><select class="outcome" id="export-format" aria-label="React export format"><option value="package">Package</option><option value="standalone">Standalone</option></select><span class="copy-feedback" id="copy-feedback" role="status"></span>
+        <button class="button copy install" id="copy-install" type="button" aria-label="Copy npm install tastie@^0.2.0"><span data-icon="terminal" aria-hidden="true"></span>npm install tastie@^0.2.0</button>
+        <button class="button copy" id="copy" type="button"><span data-icon="copy" aria-hidden="true"></span>Copy React</button></div>
+      </div>
+      <pre id="code-panel" tabindex="0" aria-label="Generated React code"><code id="snippet"></code></pre>
+    </section>
+  </div>
+</main>
+<footer class="shell site-footer">
+  <span>Tastie by Joshua Co</span>
+</footer>
+<script>
+"use strict";
+
+const icons = {
+  mark: '<path d="M4.5 12.5h6m-6 0a2 2 0 0 1 0-4h9a2 2 0 0 1 0 4h-3m0 0 2 3.5h6a2 2 0 0 0 0-4h-1.5M8 16h4.5"/>',
+  reset: '<path d="M4 11a8 8 0 1 1 2.3 6m-2.3-12v6h6"/>',
+  play: '<path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none"/>',
+  volume: '<path d="M3 9v6h4l5 4V5L7 9H3Zm12.5.5a3.5 3.5 0 0 1 0 5m2-7a6 6 0 0 1 0 9"/>',
+  muted: '<path d="M3 9v6h4l5 4V5L7 9H3Zm13 1 4 4m0-4-4 4"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  code: '<path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-13-4 16"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  check: '<path pathLength="1" d="m5 12 4 4L19 6"/>',
+  pending: '<path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/>',
+  error: '<path d="M12 6v6m0 4v1"/>',
+  delete: '<path d="M5 7h14M9 7V4h6v3m2 0-1 13H8L7 7m4 3v6m2-6v6"/>',
+  upload: '<path d="M12 16V4m-5 5 5-5 5 5M5 20h14"/>',
+  card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1m-2 7.4-1 1a4 4 0 0 1-5.7-5.7l3-3a4 4 0 0 1 5.7 0"/>',
+  offline: '<path d="M2 8.8a15 15 0 0 1 4.2-2.6m4.5-1.1A15 15 0 0 1 22 8.8M5 12.5a10 10 0 0 1 3.5-2.1m6.9.2a10 10 0 0 1 3.6 1.9M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/>',
+  message: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/>',
+  save: '<path d="M5 4h11l3 3v13H5V4Zm3 0v5h7V4M8 20v-6h8v6"/>',
+  terminal: '<path d="m5 8 4 4-4 4m7 0h7"/>',
+  storage: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+};
+
+function icon(name) {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icons[name] + '</svg>';
+}
+
+const toastCues = {
+  loading: { wave: "sine", notes: [[0, 440, 85], [72, 523, 115]] },
+  success: { wave: "sine", notes: [[0, 523, 115], [65, 659, 135], [123, 784, 180]] },
+  error: { wave: "triangle", notes: [[0, 294, 115], [92, 196, 175]] },
+  delete: { wave: "sine", notes: [[0, 320, 60], [49, 185, 125]] },
+  restored: { wave: "sine", notes: [[0, 392, 100], [79, 587, 125], [168, 740, 165]] },
+  message: { wave: "sine", notes: [[0, 880, 90], [96, 1175, 170]] },
+  retry: { wave: "triangle", notes: [[0, 330, 65], [77, 440, 70], [158, 587, 105]] },
+};
+
+function createToastAudio(cues) {
+  let context;
+  let current;
+  let generation = 0;
+
+  function stop() {
+    generation++;
+    if (current) {
+      current.gain.setTargetAtTime(0, context.currentTime, .012);
+      current = undefined;
+    }
+  }
+
+  async function play(name, volume = 1) {
+    stop();
+    const request = generation;
+    const cue = cues[name];
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio || !cue) return;
+
+    try {
+      context ??= new Audio();
+      if (context.state !== "running") await context.resume();
+      if (request !== generation || context.state !== "running") return;
+
+      const mix = context.createGain();
+      mix.gain.value = .26 * (Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : 1);
+      mix.connect(context.destination);
+      current = mix;
+      const start = context.currentTime + .006;
+      let notesLeft = cue.notes.length;
+
+      for (const [delay, pitch, length] of cue.notes) {
+        const tone = context.createOscillator();
+        const envelope = context.createGain();
+        const onset = start + delay / 1000;
+        const end = onset + length / 1000;
+
+        tone.type = cue.wave;
+        tone.frequency.value = pitch;
+        tone.detune.value = 100; // One semitone, in cents.
+        envelope.gain.setValueAtTime(.001, onset);
+        envelope.gain.exponentialRampToValueAtTime(.23, onset + .012);
+        envelope.gain.exponentialRampToValueAtTime(.001, end);
+        tone.connect(envelope);
+        envelope.connect(mix);
+        tone.onended = () => {
+          tone.disconnect();
+          envelope.disconnect();
+          if (--notesLeft === 0) {
+            mix.disconnect();
+            if (current === mix) current = undefined;
+          }
+        };
+        tone.start(onset);
+        tone.stop(end);
+      }
+    } catch {
+      // Audio can be unavailable even when the browser exposes the API.
+    }
+  }
+
+  function close() {
+    stop();
+    if (context && context.state !== "closed") void context.close().catch(() => {});
+  }
+
+  return { play, stop, close };
+}
+
+// Lets a touch or pen swipe an element sideways to dismiss it. Returns a cleanup function.
+// onDismiss receives the fly-off animation, which holds the element offscreen until it is removed or cancelled.
+function swipeToDismiss(element, onDismiss) {
+  let drag;
+  const fade = dx => 1 - Math.min(1, Math.abs(dx) / (element.offsetWidth * 1.5));
+
+  function down(event) {
+    if (event.pointerType === "mouse" || !event.isPrimary || drag) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, dx: 0, active: false };
+  }
+
+  function move(event) {
+    if (event.pointerId !== drag?.id) return;
+    const dx = event.clientX - drag.x;
+    if (!drag.active) {
+      if (Math.abs(event.clientY - drag.y) > 10) { drag = undefined; return; } // A vertical gesture, not a swipe.
+      if (Math.abs(dx) < 10) return;
+      drag.active = true;
+      element.setPointerCapture(event.pointerId);
+    }
+    drag.dx = dx;
+    element.style.transform = `translateX(${dx}px)`;
+    element.style.opacity = fade(dx);
+  }
+
+  function up(event) {
+    if (event.pointerId !== drag?.id) return;
+    const { active, dx, time } = drag;
+    drag = undefined;
+    if (!active) return;
+    element.style.transform = element.style.opacity = "";
+    const quick = Math.abs(dx) > 30 && Math.abs(dx) / Math.max(1, event.timeStamp - time) > .5;
+    const gone = event.type === "pointerup" && (Math.abs(dx) > 80 || quick);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motion = element.animate(
+      [{ transform: `translateX(${dx}px)`, opacity: fade(dx) },
+       gone ? { transform: `translateX(${Math.sign(dx) * innerWidth}px)`, opacity: 0 } : { transform: "translateX(0)", opacity: 1 }],
+      { duration: reduced ? 0 : gone ? 180 : 260, easing: gone ? "ease-in" : "cubic-bezier(.22, 1, .36, 1)", fill: gone ? "forwards" : "none" });
+    if (gone) motion.finished.then(() => onDismiss(motion), () => {});
+  }
+
+  const events = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up };
+  for (const [name, handler] of Object.entries(events)) element.addEventListener(name, handler);
+  return () => {
+    for (const [name, handler] of Object.entries(events)) element.removeEventListener(name, handler);
+  };
+}
+
+const get = id => document.getElementById(id);
+const title = get("title");
+const message = get("message");
+const fill = get("fill");
+const duration = get("duration");
+const outcome = get("outcome");
+const toast = get("toast");
+const toastAction = get("toast-action");
+const playButton = get("play");
+const snippet = get("snippet");
+const presetButtons = [...document.querySelectorAll("[data-preset]")];
+const positionButtons = [...get("positions").querySelectorAll("button")];
+document.querySelectorAll("[data-icon]").forEach(element => {
+  element.innerHTML = icon(element.dataset.icon);
+});
+
+const presets = {
+  upload: {
+    title: "Upload complete", message: "portfolio-cover.png is ready to share.",
+    fill: "#1b1b1b", duration: "6000", position: "top-center",
+  },
+  delete: {
+    title: "File moved to Trash", message: "You can restore draft-v2.fig with Undo.",
+    fill: "#1b1b1b", duration: "sticky", position: "bottom-right",
+  },
+  retry: {
+    title: "Payment failed", message: "Your card was declined. Try the payment again.",
+    fill: "#1b1b1b", duration: "sticky", position: "top-center",
+  },
+  copy: {
+    title: "Link copied", message: "",
+    fill: "#1b1b1b", duration: "3000", position: "bottom-center",
+  },
+  offline: {
+    title: "You're offline", message: "Changes will sync when you reconnect.",
+    fill: "#1b1b1b", duration: "3000", position: "bottom-center",
+  },
+  message: {
+    title: "Maya commented on Cover v2", message: "Love the new type. Can we try it in green?",
+    fill: "#1b1b1b", duration: "6000", position: "top-right",
+  },
+  storage: {
+    title: "Storage almost full", message: "You have used 9.2 GB of your 10 GB plan.",
+    fill: "#1b1b1b", duration: "sticky", position: "top-center",
+  },
+};
+
+const failure = { title: "Upload failed", message: "The connection dropped. Try the upload again." };
+const restored = { title: "File restored", message: "draft-v2.fig is back in Project files." };
+const paid = { title: "Payment received", message: "Your studio membership is active." };
+const upgraded = { title: "Plan upgraded", message: "You now have 100 GB of storage." };
+const online = { title: "Back online", message: "" };
+const opened = { title: "Thread opened", message: "" };
+
+let active = "upload";
+let draft = { ...presets.upload };
+let uploadCopy;
+let phase = "success";
+let pending;
+let dismissal;
+let dismissLeft = 0;
+let dismissStarted = 0;
+let leaving;
+let copyFeedback;
+let generatedCode = "";
+let soundEnabled = true;
+let volume = 1;
+let uploadPct = 0;
+let ticker;
+const audio = createToastAudio(toastCues);
+const asyncDelay = 1350;
+const uploadMs = 2600;
+const uploadHold = 250;
+const offlineMs = 2600; // How long the demo stays offline before the connection returns.
+const volumeInput = get("volume");
+const testSound = get("test-sound");
+
+const isUploading = () => active === "upload" && phase === "loading";
+const stepMs = () => (isUploading() ? uploadMs : active === "offline" ? offlineMs : asyncDelay);
+const titleFor = view => (isUploading() ? view.title + " " + uploadPct + "%" : view.title);
+
+function restPhase() {
+  if (active === "upload") return outcome.value;
+  return workflow().start;
+}
+
+function contrastInk(hex) {
+  const channels = [1, 3, 5].map(offset => {
+    const value = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+  });
+  const luminance = .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
+  return luminance > .179 ? "#000000" : "#ffffff";
+}
+
+function withDefaultTitle(copy, fallback) {
+  return { title: copy.title.trim() || fallback, message: copy.message };
+}
+
+function mainCopy() {
+  const fallback = active === "upload" && outcome.value === "error" ? failure.title : presets[active].title;
+  return withDefaultTitle(draft, fallback);
+}
+
+function workflow() {
+  const current = mainCopy();
+  const success = { icon: "check", cue: "success" };
+  const error = { icon: "error", cue: "error", action: "Retry", target: "retrying" };
+  const retrying = { icon: "pending", cue: "retry", next: "success" };
+
+  if (active === "upload") {
+    return {
+      label: "Upload file",
+      start: "loading",
+      steps: {
+        loading: { title: "Uploading…", icon: "pending", cue: "loading", next: outcome.value },
+        success: { ...withDefaultTitle(uploadCopy.success, presets.upload.title), ...success },
+        error: { ...withDefaultTitle(uploadCopy.error, failure.title), ...error },
+        retrying: { ...retrying, title: "Retrying upload" },
+      },
+    };
+  }
+
+  if (active === "delete") {
+    return {
+      label: "Delete file",
+      start: "delete",
+      steps: {
+        delete: { ...current, icon: "delete", cue: "delete", action: "Undo", target: "restored" },
+        restored: { ...restored, icon: "check", cue: "restored" },
+      },
+    };
+  }
+
+  if (active === "copy") {
+    return { label: "Copy link", start: "success", steps: { success: { ...current, ...success } } };
+  }
+
+  if (active === "offline") {
+    // "wait" marks a step that ends on an outside event (here, the connection returning), so it shows no progress bar.
+    return {
+      label: "Go offline",
+      start: "warning",
+      steps: {
+        warning: { ...current, icon: "offline", cue: "error", next: "success", wait: "online" },
+        success: { ...online, icon: "check", cue: "restored" },
+      },
+    };
+  }
+
+  if (active === "message") {
+    return {
+      label: "Receive message",
+      start: "info",
+      steps: {
+        info: { ...current, icon: "message", cue: "message", action: "Reply", target: "success" },
+        success: { ...opened, ...success },
+      },
+    };
+  }
+
+  if (active === "storage") {
+    return {
+      label: "Check storage",
+      start: "warning",
+      steps: {
+        warning: { ...current, icon: "error", cue: "error", action: "Upgrade", target: "success" },
+        success: { ...upgraded, ...success },
+      },
+    };
+  }
+
+  return {
+    label: "Try payment",
+    start: "error",
+    steps: {
+      error: { ...current, ...error },
+      retrying: { ...retrying, title: "Retrying payment" },
+      success: { ...paid, ...success },
+    },
+  };
+}
+
+function stopPlayback() {
+  clearTimeout(pending);
+  clearTimeout(dismissal);
+  dismissal = undefined;
+  clearInterval(ticker);
+}
+
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const settleEasing = "cubic-bezier(.22, 1, .36, 1)";
+let pillMorph;
+
+function hideToast(instant = false) {
+  stopPlayback();
+  audio.stop();
+  if (toast.contains(document.activeElement)) playButton.focus();
+  if (toast.hidden || leaving) return;
+  if (instant || reducedMotion()) {
+    toast.hidden = true;
+    return;
+  }
+  toast.classList.remove("is-playing", "is-settling", "is-quick");
+  toast.classList.add("is-leaving");
+  // Matches the 260ms toast-studio-leave animation.
+  leaving = setTimeout(() => {
+    leaving = undefined;
+    toast.classList.remove("is-leaving");
+    toast.hidden = true;
+  }, 260);
+}
+
+// Restarts the full countdown for a freshly shown or edited toast.
+function dismissLater() {
+  pauseDismissal();
+  dismissLeft = Number(draft.duration);
+  resumeDismissal();
+}
+
+function pauseDismissal() {
+  if (dismissal === undefined) return;
+  clearTimeout(dismissal);
+  dismissal = undefined;
+  dismissLeft = Math.max(0, dismissLeft - (performance.now() - dismissStarted));
+}
+
+// Runs only once hover, focus, and tab visibility all allow it, using the time that was left.
+function resumeDismissal() {
+  if (dismissal !== undefined || toast.hidden || leaving || workflow().steps[phase].next || draft.duration === "sticky" ||
+      document.hidden || toast.matches(":hover") || toast.contains(document.activeElement)) return;
+  dismissStarted = performance.now();
+  dismissal = setTimeout(hideToast, dismissLeft);
+}
+
+function renderToast({ animate, announce = false } = {}) {
+  const view = workflow().steps[phase];
+  const pill = toast.querySelector(".pill");
+  const widthBefore = animate === "is-settling" && !toast.hidden ? pill.offsetWidth : 0;
+  toast.dataset.position = draft.position;
+  toast.dataset.phase = phase;
+  toast.style.setProperty("--toast-fill", draft.fill);
+  toast.style.setProperty("--toast-ink", contrastInk(draft.fill));
+  get("toast-title").textContent = titleFor(view);
+  get("toast-message").textContent = view.message ?? "";
+  get("toast-message").hidden = !view.message;
+  const bar = get("progress");
+  bar.hidden = !view.next || Boolean(view.wait);
+  bar.style.setProperty("--progress-ms", stepMs() + "ms");
+  bar.style.setProperty("--progress-ease", isUploading() ? "linear" : "");
+  get("toast-body").hidden = !view.message && !view.action;
+  get("signal").innerHTML = icon(view.icon);
+  toastAction.hidden = !view.action;
+  toastAction.textContent = view.action || "";
+  clearTimeout(leaving);
+  leaving = undefined;
+  toast.classList.remove("is-leaving", "is-quick");
+  toast.hidden = false;
+  // Morph the pill to its new width instead of snapping when the title changes.
+  pillMorph?.cancel();
+  const widthAfter = pill.offsetWidth;
+  if (widthBefore && Math.abs(widthAfter - widthBefore) > 1 && !reducedMotion()) {
+    pillMorph = pill.animate([{ width: widthBefore + "px" }, { width: widthAfter + "px" }], { duration: 420, easing: settleEasing });
+  }
+  if (animate) {
+    toast.classList.remove("is-playing", "is-settling");
+    void toast.offsetWidth;
+    toast.classList.add(animate);
+    if (view.next && !view.wait) { // Restart the progress bar so it matches the new step.
+      bar.hidden = true;
+      void bar.offsetWidth;
+      bar.hidden = false;
+    }
+  }
+  if (announce) {
+    // Only play() announces, once per phase; upload % ticks update #toast-title, which is not a live region.
+    get("announcement").textContent = view.message ? view.title + (/[.!?…:]$/.test(view.title) ? " " : ". ") + view.message : view.title;
+    if (soundEnabled) void audio.play(view.cue, volume);
+  }
+}
+
+function play(nextPhase = workflow().start, animate = "is-playing", swapped = false) {
+  stopPlayback();
+  // Fade the visible toast out briefly before replaying, so it does not blink off.
+  if (animate === "is-playing" && !swapped && !toast.hidden && !leaving && !reducedMotion()) {
+    toast.classList.remove("is-playing", "is-settling");
+    toast.classList.add("is-leaving", "is-quick");
+    pending = setTimeout(() => play(nextPhase, animate, true), 150);
+    return;
+  }
+  phase = nextPhase;
+  uploadPct = 0;
+  renderToast({ animate, announce: true });
+  const { next } = workflow().steps[phase];
+  if (next) pending = setTimeout(() => play(next, "is-settling"), stepMs() + (isUploading() ? uploadHold : 0));
+  if (isUploading()) {
+    const started = performance.now();
+    ticker = setInterval(() => {
+      uploadPct = Math.min(100, Math.floor((performance.now() - started) / uploadMs * 100));
+      get("toast-title").textContent = titleFor(workflow().steps.loading);
+    }, 80);
+  }
+  dismissLater();
+}
+
+function syncEditor() {
+  title.value = draft.title;
+  message.value = draft.message;
+  fill.value = draft.fill;
+  duration.value = draft.duration;
+  outcome.hidden = active !== "upload";
+  presetButtons.forEach(button => button.setAttribute("aria-pressed", button.dataset.preset === active));
+  moveIndicator();
+}
+
+function moveIndicator() {
+  const button = presetButtons.find(item => item.dataset.preset === active);
+  const indicator = get("preset-indicator");
+  indicator.style.setProperty("--x", button.offsetLeft + "px");
+  indicator.style.setProperty("--w", button.offsetWidth + "px");
+  const strip = get("presets");
+  if (button.offsetLeft < strip.scrollLeft || button.offsetLeft + button.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+    strip.scrollTo({ left: button.offsetLeft - 3, behavior: "smooth" });
+  }
+}
+
+function renderSettings() {
+  positionButtons.forEach(button => button.setAttribute("aria-pressed", button.dataset.position === draft.position));
+  get("hex").textContent = draft.fill.toUpperCase();
+  get("copy-feedback").textContent = "";
+  renderCode();
+}
+
+function choosePreset(preset) {
+  stopPlayback();
+  audio.stop();
+  active = preset;
+  draft = { ...presets[preset] };
+  if (preset === "upload") {
+    const { title, message } = presets.upload;
+    uploadCopy = { success: { title, message }, error: { ...failure } };
+  }
+  outcome.value = "success";
+  phase = restPhase();
+  syncEditor();
+  renderSettings();
+  renderToast({ animate: "is-settling" });
+}
+
+function editDraft() {
+  draft = { ...draft, title: title.value, message: message.value, fill: fill.value, duration: duration.value };
+  if (active === "upload") uploadCopy[outcome.value] = { title: draft.title, message: draft.message };
+  if (!workflow().steps[phase].next) phase = restPhase();
+  renderSettings();
+  renderToast();
+  dismissLater();
+}
+
+function serialize(value, indent) {
+  return JSON.stringify(value, null, indent).replace(/[<>&\u2028\u2029]/g, char =>
+    "\\u" + char.charCodeAt(0).toString(16).padStart(4, "0"));
+}
+
+function makeSnippet() {
+  const flow = workflow();
+  const cueNames = new Set(Object.values(flow.steps).map(step => step.cue));
+  const cues = Object.fromEntries(Object.entries(toastCues).filter(([name]) => cueNames.has(name)));
+  const duration = draft.duration === "sticky" ? null : Number(draft.duration);
+  const appearance = { "--toast-fill": draft.fill, "--toast-ink": contrastInk(draft.fill) };
+  const toastCss = get("toast-studio-css").textContent.trim();
+  const ticks = String.fromCharCode(96);
+
+  return `// Tastie by Joshua Co
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+const workflow = ${serialize(flow, 2)};
+const position = ${serialize(draft.position)};
+const duration = ${duration};
+const transitionDelay = ${asyncDelay};
+const appearance = ${serialize(appearance)};
+const cues = ${serialize(cues)};
+const volume = ${volume};
+const symbols = { check: "✓", error: "!", pending: "◷", delete: "−", offline: "!", message: "i" };
+
+export default function ToastStudioDemo() {
+  const [notice, setNotice] = useState(null);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(${soundEnabled});
+  const soundOn = useRef(${soundEnabled});
+  const audio = useRef(null);
+  const pending = useRef(null);
+  const sequence = useRef(0);
+  const trigger = useRef(null);
+  const toast = useRef(null);
+  const view = notice ? workflow.steps[notice.phase] : null;
+
+  function dismiss() {
+    clearTimeout(pending.current);
+    audio.current?.stop();
+    if (toast.current?.contains(document.activeElement)) trigger.current?.focus();
+    setHovered(false);
+    setFocused(false);
+    setNotice(null);
+  }
+
+  function show(phase, motion = "is-playing") {
+    clearTimeout(pending.current);
+    const step = workflow.steps[phase];
+    setNotice({ phase, motion, key: ++sequence.current });
+    if (soundOn.current) {
+      audio.current ??= createToastAudio(cues);
+      void audio.current.play(step.cue, volume);
+    }
+    if (step.next) {
+      // A "wait" step stands in for an outside event, such as the connection returning.
+      pending.current = setTimeout(() => show(step.next, "is-settling"), step.wait ? ${offlineMs} : transitionDelay);
+    }
+  }
+
+  function toggleSound() {
+    soundOn.current = !soundOn.current;
+    if (!soundOn.current) audio.current?.stop();
+    setSoundEnabled(soundOn.current);
+  }
+
+  useEffect(() => () => {
+    clearTimeout(pending.current);
+    audio.current?.close();
+    audio.current = null;
+  }, []);
+
+  const open = Boolean(view);
+  useEffect(() => (open ? swipeToDismiss(toast.current, dismiss) : undefined), [open]);
+
+  const [pageHidden, setPageHidden] = useState(false);
+  useEffect(() => {
+    const sync = () => setPageHidden(document.hidden);
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, []);
+
+  // Each new notice starts with the full duration; pauses keep what is left.
+  const countdown = useRef(null);
+  useEffect(() => {
+    if (!view || view.next || duration === null) return;
+    if (countdown.current?.notice !== notice) countdown.current = { notice, left: duration };
+    if (hovered || focused || pageHidden) return;
+    const run = countdown.current;
+    const started = performance.now();
+    const timer = setTimeout(() => setNotice(null), run.left);
+    return () => {
+      clearTimeout(timer);
+      run.left = Math.max(0, run.left - (performance.now() - started));
+    };
+  }, [view, notice, hovered, focused, pageHidden]);
+
+  return (
+    <div className="toast-studio-component">
+      <style>{styles}</style>
+      <button ref={trigger} type="button" onClick={() => show(workflow.start)}>
+        {workflow.label}
+      </button>{" "}
+      <button type="button" aria-label="Sound effects" aria-pressed={soundEnabled} onClick={toggleSound}>
+        {soundEnabled ? "Sound on" : "Sound off"}
+      </button>
+      <span className="toast-studio-status" role="status" aria-atomic="true">{view && (view.message ? view.title + (/[.!?…:]$/.test(view.title) ? " " : ". ") + view.message : view.title)}</span>
+      {view && (
+        <div className="toast-studio-viewport">
+          <div
+            className={"toast " + notice.motion}
+            ref={toast}
+            data-position={position}
+            data-phase={notice.phase}
+            style={appearance}
+            role="group"
+            aria-label="Notification"
+            onPointerEnter={() => setHovered(true)}
+            onPointerLeave={() => setHovered(false)}
+            onFocus={() => setFocused(true)}
+            onBlur={event => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+            }}
+            onKeyDown={event => {
+              if (event.key === "Escape") {
+                event.stopPropagation();
+                dismiss();
+              }
+            }}
+          >
+            <div className="pill" key={notice.key}>
+              <span className="signal" aria-hidden="true">{symbols[view.icon]}</span>
+              <strong>{view.title}</strong>
+              {view.next && !view.wait && <div className="progress" aria-hidden="true" />}
+              <button className="dismiss" type="button" aria-label="Dismiss toast" onClick={dismiss}>×</button>
+            </div>
+            {(view.message || view.action) && (
+              <div className="toast-body" key={"body-" + notice.key}>
+                <div className="toast-copy">
+                  {view.message && <p tabIndex={0}>{view.message}</p>}
+                  {view.action && (
+                    <button className="toast-action" type="button" onClick={() => {
+                      trigger.current?.focus();
+                      show(view.target, "is-settling");
+                    }}>{view.action}</button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+${createToastAudio.toString()}
+
+${swipeToDismiss.toString()}
+
+const styles = ${ticks}
+@scope (.toast-studio-component) {
+  .toast-studio-viewport { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+  .toast { pointer-events: auto; font: 14px system-ui, sans-serif; }
+  .toast, .toast * { box-sizing: border-box; }
+  .toast button { cursor: pointer; font-family: inherit; }
+  .toast-copy p { margin: 0; }
+  .toast :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .toast-studio-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+${toastCss}
+  @media (prefers-reduced-motion: reduce) {
+    .toast, .toast *, .toast *::before, .toast *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
+    .progress { display: none; }
+  }
+}
+${ticks};
+`;
+}
+
+function makePackageSnippet() {
+  const flow = workflow();
+  function options(phase, action) {
+    const { title, message, cue } = flow.steps[phase];
+    const props = ["title: " + serialize(title)];
+    if (message) props.push("message: " + serialize(message));
+    props.push("cue: " + serialize(cue));
+    if (action) props.push("action: " + action);
+    return "{ " + props.join(", ") + " }";
+  }
+
+  let handlers;
+  if (active === "delete") {
+    const undo = '{ label: "Undo", onClick: () => tastie.success(' + options("restored") + ') }';
+    handlers = 'function notify() {\n    tastie.info(' + options("delete", undo) + ');\n  }';
+  } else if (active === "copy") {
+    handlers = 'function notify() {\n    tastie.success(' + options("success") + ');\n  }';
+  } else if (active === "storage") {
+    const upgrade = '{ label: "Upgrade", onClick: () => tastie.success(' + options("success") + ') }';
+    handlers = 'function notify() {\n    tastie.warning(' + options("warning", upgrade) + ');\n  }';
+  } else if (active === "offline") {
+    const warning = options("warning").replace(/ }$/, ", duration: null }");
+    handlers = `useEffect(() => {
+    let id;
+    const offline = () => { id = tastie.warning(${warning}); };
+    const online = () => {
+      if (id === undefined) return;
+      id = undefined;
+      tastie.success(${options("success")});
+    };
+    window.addEventListener("offline", offline);
+    window.addEventListener("online", online);
+    return () => {
+      window.removeEventListener("offline", offline);
+      window.removeEventListener("online", online);
+    };
+  }, []);
+
+  function notify() {
+    // Demo only: fakes losing and regaining the connection. Real ones fire the same events.
+    window.dispatchEvent(new Event("offline"));
+    setTimeout(() => window.dispatchEvent(new Event("online")), ${offlineMs});
+  }`;
+  } else if (active === "message") {
+    const reply = '{ label: "Reply", onClick: () => tastie.success(' + options("success") + ') }';
+    handlers = 'function notify() {\n    tastie.info(' + options("info", reply) + ');\n  }';
+  } else if (active === "upload") {
+    const succeeded = 'tastie.settle(id, "success", ' + options("success") + ');';
+    const settle = outcome.value === "error"
+      ? 'if (!retry) tastie.settle(id, "error", ' + options("error", '{ label: "Retry", onClick: () => run(true) }') + ');\n      else ' + succeeded
+      : succeeded;
+    handlers = `function run(retry = false) {
+    const id = tastie.loading(retry ? ${options("retrying")} : ${options("loading")});
+    // SIMULATED progress for this demo. Report your upload's real progress instead, for example:
+    // request.upload.onprogress = event => tastie.progress(id, (event.loaded / event.total) * 100);
+    let percent = 0;
+    const timer = setInterval(() => {
+      percent += 4;
+      // false means the toast was replaced or dismissed, so stop reporting.
+      if (!tastie.progress(id, percent)) return clearInterval(timer);
+      if (percent < 100) return;
+      clearInterval(timer);
+      ${settle}
+    }, ${uploadMs / 25});
+  }
+
+  function notify() {
+    run();
+  }`;
+  } else {
+    const retry = '{ label: "Retry", onClick: () => run(true) }';
+    const failed = options("error", retry);
+    handlers = `function run() {
+    const loading = ${options("retrying")};
+    // This playground simulates the operation. Supply your payment promise here.
+    const task = new Promise(resolve => setTimeout(resolve, ${asyncDelay}));
+    tastie.promise(task, {
+      loading,
+      success: ${options("success")},
+      error: ${failed},
+    }).catch(() => {}); // The demo displays the failure in the toast.
+  }
+
+  function notify() {
+    tastie.error(${failed});
+  }`;
+  }
+
+  return `// Tastie by Joshua Co
+"use client";
+
+import { ${active === "offline" ? "useEffect, useState" : "useState"} } from "react";
+import { tastie, Toaster } from "tastie";
+
+export default function TastieDemo() {
+  const [sound, setSound] = useState(${soundEnabled});
+  ${handlers}
+
+  return (
+    <>
+      <Toaster position=${serialize(draft.position)} fill=${serialize(draft.fill)} duration={${draft.duration === "sticky" ? "null" : Number(draft.duration)}} sound={sound}${volume < 1 ? " volume={" + volume + "}" : ""} />
+      <button type="button" onClick={notify}>${flow.label}</button>{" "}
+      <button type="button" aria-label="Sound effects" aria-pressed={sound} onClick={() => setSound(!sound)}>
+        {sound ? "Sound on" : "Sound off"}
+      </button>
+    </>
+  );
+}`;
+}
+
+get("export-format").addEventListener("change", renderSettings);
+
+function renderCode() {
+  const packaged = get("export-format").value === "package";
+  get("copy-install").hidden = !packaged;
+  generatedCode = (packaged ? makePackageSnippet() : makeSnippet()).trimEnd();
+  const codeTokens = /("(?:[^"\\]|\\.)*"|\b(?:import|from|export|default|function|const|return|new|null|true|false|if|else)\b)/g;
+  snippet.replaceChildren(...generatedCode.split(codeTokens).map((value, index) => {
+    if (!(index % 2)) return document.createTextNode(value);
+    const token = document.createElement("span");
+    token.className = value.startsWith('"') ? "code-literal" : "code-key";
+    token.textContent = value;
+    return token;
+  }));
+}
+
+for (const button of presetButtons) {
+  button.addEventListener("click", () => {
+    if (button.dataset.preset !== active) choosePreset(button.dataset.preset);
+  });
+}
+for (const button of positionButtons) {
+  button.addEventListener("click", () => {
+    draft.position = button.dataset.position;
+    renderSettings();
+    renderToast();
+    dismissLater();
+  });
+}
+for (const field of [title, message, fill, duration]) {
+  field.addEventListener("input", editDraft);
+}
+
+outcome.addEventListener("change", () => {
+  stopPlayback();
+  audio.stop();
+  phase = restPhase();
+  Object.assign(draft, uploadCopy[outcome.value]);
+  syncEditor();
+  renderSettings();
+  renderToast({ animate: "is-settling" });
+});
+get("reset").addEventListener("click", () => choosePreset(active));
+playButton.addEventListener("click", () => play());
+get("dismiss").addEventListener("click", () => hideToast());
+swipeToDismiss(toast, motion => {
+  hideToast(true);
+  motion.cancel();
+});
+toast.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    event.stopPropagation();
+    hideToast();
+  }
+});
+toast.addEventListener("pointerenter", pauseDismissal);
+toast.addEventListener("pointerleave", resumeDismissal);
+toast.addEventListener("focusin", pauseDismissal);
+toast.addEventListener("focusout", () => requestAnimationFrame(resumeDismissal));
+document.addEventListener("visibilitychange", () => (document.hidden ? pauseDismissal() : resumeDismissal()));
+toastAction.addEventListener("click", () => {
+  const { target } = workflow().steps[phase];
+  if (toast.contains(document.activeElement)) playButton.focus();
+  if (active === "upload") {
+    outcome.value = "success";
+    Object.assign(draft, uploadCopy.success);
+    syncEditor();
+    renderSettings();
+  }
+  play(target, "is-settling");
+});
+function setSound(enabled, level = volume) {
+  soundEnabled = enabled;
+  volume = level;
+  if (!enabled) audio.stop();
+  volumeInput.value = Math.round(level * 100);
+  volumeInput.disabled = testSound.disabled = !enabled;
+  get("sound").setAttribute("aria-pressed", enabled);
+  get("sound-icon").innerHTML = icon(enabled ? "volume" : "muted");
+  get("sound-text").textContent = enabled ? "Sound on" : "Sound off";
+  renderSettings();
+}
+get("sound").addEventListener("click", () => setSound(!soundEnabled));
+volumeInput.addEventListener("input", () => {
+  volume = volumeInput.value / 100;
+  renderSettings();
+});
+testSound.addEventListener("click", () => void audio.play(workflow().steps[phase].cue, volume));
+async function copyText(text, fallback) {
+  const feedback = get("copy-feedback");
+  clearTimeout(copyFeedback);
+  try {
+    await navigator.clipboard.writeText(text);
+    feedback.textContent = "Copied";
+    copyFeedback = setTimeout(() => { feedback.textContent = ""; }, 2200);
+  } catch {
+    feedback.textContent = fallback();
+  }
+}
+get("copy").addEventListener("click", () => copyText(generatedCode, () => {
+  const selection = window.getSelection();
+  const range = document.createRange();
+  range.selectNodeContents(snippet);
+  selection.removeAllRanges();
+  selection.addRange(range);
+  get("code-panel").focus();
+  return "Code selected. Press ⌘C or Ctrl+C.";
+}));
+// Pinned to ^0.2.0: the registry's 0.1.0 predates tastie.progress, which the Upload snippet calls.
+const installCommand = "npm install tastie@^0.2.0";
+get("copy-install").addEventListener("click", () => copyText(installCommand, () => "Clipboard blocked. Run " + installCommand + "."));
+
+// Saved presets live in localStorage; anything read back is validated before use.
+const storeKey = "tastie-studio-presets";
+const durations = [...duration.options].map(option => option.value);
+const positions = positionButtons.map(button => button.dataset.position);
+const savedList = get("saved-list");
+
+// Same limits as the editor inputs, so nothing loaded can exceed what the editor accepts.
+const validCopy = copy => typeof copy?.title === "string" && copy.title.length <= title.maxLength &&
+  typeof copy.message === "string" && copy.message.length <= message.maxLength;
+const copyOf = copy => ({ title: copy.title, message: copy.message });
+const savedFields = ["name", "workflow", "outcome", "title", "message", "fill", "duration", "position", "sound", "volume"];
+const presetFile = { format: "tastie-studio-presets", version: 1 };
+
+function validSaved(preset) {
+  return Boolean(preset) && typeof preset.name === "string" && preset.name.trim() !== "" &&
+    preset.name.length <= get("preset-name").maxLength &&
+    typeof preset.workflow === "string" && Object.hasOwn(presets, preset.workflow) && ["success", "error"].includes(preset.outcome) && validCopy(preset) &&
+    typeof preset.fill === "string" && /^#[\da-f]{6}$/i.test(preset.fill) && durations.includes(preset.duration) && positions.includes(preset.position) &&
+    typeof preset.sound === "boolean" && Number.isFinite(preset.volume) && preset.volume >= 0 && preset.volume <= 1 &&
+    // Optional: upload presets keep both outcomes' copy so switching outcome after applying restores it.
+    (preset.uploadCopy === undefined ||
+      preset.workflow === "upload" && validCopy(preset.uploadCopy?.success) && validCopy(preset.uploadCopy?.error));
+}
+
+// Drops unknown keys so stored and exported presets carry only what the editor reads.
+function cleanSaved(preset) {
+  const clean = Object.fromEntries(savedFields.map(key => [key, preset[key]]));
+  if (preset.uploadCopy) clean.uploadCopy = { success: copyOf(preset.uploadCopy.success), error: copyOf(preset.uploadCopy.error) };
+  return clean;
+}
+
+function loadSaved() {
+  try {
+    const list = JSON.parse(localStorage.getItem(storeKey));
+    return Array.isArray(list) ? list.filter(validSaved).map(cleanSaved) : [];
+  } catch {
+    return [];
+  }
+}
+
+let saved = loadSaved();
+
+function persistSaved() {
+  try {
+    localStorage.setItem(storeKey, JSON.stringify(saved));
+  } catch {
+    // Storage can be blocked; presets then last until the page closes.
+  }
+}
+
+function applySaved(preset) {
+  choosePreset(preset.workflow);
+  outcome.value = preset.outcome;
+  draft = { title: preset.title, message: preset.message, fill: preset.fill, duration: preset.duration, position: preset.position };
+  if (active === "upload") {
+    if (preset.uploadCopy) uploadCopy = { success: copyOf(preset.uploadCopy.success), error: copyOf(preset.uploadCopy.error) };
+    uploadCopy[preset.outcome] = { title: preset.title, message: preset.message };
+  }
+  phase = restPhase();
+  setSound(preset.sound, preset.volume);
+  syncEditor();
+  renderSettings();
+  renderToast({ animate: "is-settling" });
+}
+
+function renderSaved() {
+  savedList.hidden = !saved.length;
+  get("export-presets").disabled = !saved.length;
+  savedList.replaceChildren(...saved.map(preset => {
+    const item = document.createElement("li");
+    const apply = document.createElement("button");
+    apply.type = "button";
+    apply.className = "apply";
+    apply.textContent = preset.name;
+    apply.addEventListener("click", () => applySaved(preset));
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove";
+    remove.setAttribute("aria-label", "Delete " + preset.name);
+    remove.innerHTML = icon("close");
+    remove.addEventListener("click", () => {
+      saved = saved.filter(other => other !== preset);
+      persistSaved();
+      renderSaved();
+    });
+    item.append(apply, remove);
+    return item;
+  }));
+}
+
+get("save-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const input = get("preset-name");
+  const name = input.value.trim();
+  if (!name) return;
+  const preset = cleanSaved({
+    name, workflow: active, outcome: outcome.value, ...draft, sound: soundEnabled, volume,
+    ...(active === "upload" && { uploadCopy }),
+  });
+  const index = saved.findIndex(other => other.name.toLowerCase() === name.toLowerCase());
+  if (index < 0) saved.push(preset);
+  else saved[index] = preset;
+  persistSaved();
+  renderSaved();
+  input.value = "";
+  get("announcement").textContent = "Saved " + name;
+});
+
+const savedFeedback = get("saved-feedback");
+const importFile = get("import-file");
+const plural = (count, word) => count + " " + word + (count === 1 ? "" : "s");
+
+get("export-presets").addEventListener("click", () => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify({ ...presetFile, presets: saved }, null, 2)], { type: "application/json" }));
+  link.download = "tastie-presets.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  savedFeedback.textContent = "Exported " + plural(saved.length, "preset") + " to tastie-presets.json.";
+});
+
+get("import-presets").addEventListener("click", () => importFile.click());
+importFile.addEventListener("change", async () => {
+  const [file] = importFile.files;
+  importFile.value = ""; // Lets the same file be picked again.
+  if (file) savedFeedback.textContent = await importPresets(file);
+});
+
+// Imports only add: existing presets are never replaced, and nothing is stored unless the file is valid.
+async function importPresets(file) {
+  if (file.size > 1e6) return "Import failed: " + file.name + " is larger than 1 MB.";
+  let data;
+  try {
+    data = JSON.parse(await file.text());
+  } catch {
+    return "Import failed: " + file.name + " is not valid JSON.";
+  }
+  if (data?.format !== presetFile.format || data.version !== presetFile.version || !Array.isArray(data.presets)) {
+    return "Import failed: " + file.name + " is not a Toast Studio presets file.";
+  }
+  const taken = new Set(saved.map(preset => preset.name.toLowerCase()));
+  const added = [];
+  const clashes = [];
+  let invalid = 0;
+  for (const preset of data.presets) {
+    if (!validSaved(preset)) invalid++;
+    else if (taken.has(preset.name.toLowerCase())) clashes.push(preset.name);
+    else {
+      taken.add(preset.name.toLowerCase());
+      added.push(cleanSaved(preset));
+    }
+  }
+  if (!added.length && !clashes.length) return "Import failed: " + file.name + " has no valid presets.";
+  if (added.length) {
+    saved = [...saved, ...added];
+    persistSaved();
+    renderSaved();
+  }
+  return [
+    added.length ? "Imported " + plural(added.length, "preset") + "." : "No presets imported.",
+    clashes.length && "Kept existing " + plural(clashes.length, "preset") + " with the same name: " + clashes.join(", ") + ".",
+    invalid && "Skipped " + plural(invalid, "invalid preset") + ".",
+  ].filter(Boolean).join(" ");
+}
+
+renderSaved();
+choosePreset("upload");
+// Place the indicator without sliding in from the left on load, then follow layout changes.
+get("preset-indicator").style.transition = "none";
+requestAnimationFrame(() => { get("preset-indicator").style.transition = ""; });
+new ResizeObserver(moveIndicator).observe(get("presets"));
+</script>
+</body>
+</html>

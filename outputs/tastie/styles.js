@@ -1,0 +1,127 @@
+export const styles = `.tastie-toast {
+  --edge: 26px; --join: 14px; --curve: at top left; --radius: 18px 18px 0 0;
+  --origin: right top; --offset: -8px;
+  --spring: cubic-bezier(.22, 1, .36, 1); --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --shadow: drop-shadow(0 1px 1px rgb(0 0 0 / .1)) drop-shadow(0 10px 22px rgb(0 0 0 / .17));
+  --reveal-from: inset(0 0 100% 0 round 0 0 17px 17px); --reveal-to: inset(0 0 0 0 round 0 0 17px 17px);
+  position: absolute; z-index: 1; inset: var(--edge) var(--edge) auto auto;
+  width: min(318px, calc(100% - 2 * var(--edge))); display: flex; flex-direction: column; align-items: end;
+  color: var(--toast-ink, white); filter: var(--shadow); transform-origin: var(--origin);
+  touch-action: pan-y;
+}
+@supports (animation-timing-function: linear(0, 1)) {
+  /* Critically-damped-ish spring (about 2% overshoot), smoother than a cubic overshoot. */
+  .tastie-toast { --spring: linear(0, 0.0355, 0.122, 0.2354, 0.3583, 0.4793, 0.5909, 0.6893, 0.7727, 0.841, 0.8951, 0.9366, 0.9673, 0.9891, 1.0037, 1.0128, 1.0177, 1.0197, 1.0197, 1.0184, 1.0163, 1.0139, 1.0115, 1.0091, 1); }
+}
+.tastie-toast[data-position^="bottom"] {
+  top: auto; bottom: var(--edge); flex-direction: column-reverse;
+  --curve: at bottom left; --radius: 0 0 18px 18px; --offset: 8px;
+  --reveal-from: inset(100% 0 0 0 round 17px 17px 0 0); --reveal-to: inset(0 0 0 0 round 17px 17px 0 0);
+}
+.tastie-toast[data-position$="left"] { left: var(--edge); right: auto; align-items: start; --origin: left top; }
+.tastie-toast[data-position$="center"] { inset-inline: 0; margin-inline: auto; align-items: center; --origin: center top; }
+.tastie-toast[data-position="bottom-right"] { --origin: right bottom; }
+.tastie-toast[data-position="bottom-left"] { --origin: left bottom; }
+.tastie-toast[data-position="bottom-center"] { --origin: center bottom; }
+.tastie-toast:is([data-phase="loading"], [data-phase="retrying"], [data-phase="delete"]) { --signal: #696969; }
+.tastie-toast[data-phase="error"] { --signal: #be354a; }
+.tastie-toast[data-phase="warning"] { --signal: #a8620a; }
+.tastie-toast[data-phase="info"] { --signal: #3563c9; }
+.tastie-toast:is([data-phase="success"], [data-phase="restored"]) { --signal: #268157; }
+.tastie-pill, .tastie-toast-body { background: var(--toast-fill, #1b1b1b); }
+.tastie-pill {
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 8px;
+  max-width: 100%; min-height: 39px; padding: 6px 7px 6px 8px; border-radius: 999px;
+  transform-origin: var(--origin);
+}
+.tastie-toast:has(.tastie-toast-body:not([hidden])) .tastie-pill { border-radius: var(--radius); max-width: calc(100% - 2 * var(--join)); }
+.tastie-toast:where(:has(.tastie-toast-body:not([hidden]))) .tastie-pill::before,
+.tastie-toast:where(:has(.tastie-toast-body:not([hidden]))) .tastie-pill::after {
+  content: ""; position: absolute; display: none; width: var(--join); height: var(--join);
+  bottom: 0; pointer-events: none;
+  background: radial-gradient(circle var(--join) var(--curve), transparent 97%, var(--toast-fill) 100%);
+}
+.tastie-toast[data-position^="bottom"] .tastie-pill::before, .tastie-toast[data-position^="bottom"] .tastie-pill::after { bottom: auto; top: 0; }
+.tastie-toast[data-position$="right"] .tastie-pill::before, .tastie-toast[data-position$="center"] .tastie-pill::before { display: block; right: 100%; }
+.tastie-toast[data-position$="left"] .tastie-pill::after, .tastie-toast[data-position$="center"] .tastie-pill::after { display: block; left: 100%; transform: scaleX(-1); }
+.tastie-pill strong { font-size: 12px; font-weight: 630; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.tastie-toast:is([data-phase="loading"], [data-phase="retrying"]) .tastie-pill strong {
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, color-mix(in srgb, var(--toast-ink, white) 50%, transparent) 38%, var(--toast-ink, white) 50%, color-mix(in srgb, var(--toast-ink, white) 50%, transparent) 62%);
+  background-size: 250% 100%;
+}
+.tastie-signal { position: relative; display: grid; place-items: center; border-radius: 50%; width: 23px; height: 23px; flex: none; color: white; background: var(--signal, #696969); }
+.tastie-signal svg { width: 13px; height: 13px; }
+.tastie-signal::before, .tastie-signal::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.tastie-signal::before { inset: -3px; border: 1.5px solid transparent; border-top-color: var(--toast-ink, white); opacity: 0; }
+.tastie-signal::after { inset: 0; background: var(--signal, #696969); opacity: 0; z-index: -1; }
+.tastie-dismiss { border: 0; display: grid; place-items: center; padding: 0; width: 25px; height: 25px; border-radius: 50%; color: inherit; background: transparent; flex: none; opacity: .72; transition: opacity 150ms ease, background-color 150ms ease, transform 160ms var(--ease-out); }
+.tastie-dismiss svg { width: 13px; height: 13px; transition: transform 240ms var(--ease-out); }
+.tastie-dismiss:active { transform: scale(.88); }
+.tastie-toast-body { width: 100%; border-radius: 17px; transform-origin: var(--origin); }
+.tastie-toast[data-position="top-left"] .tastie-toast-body { border-top-left-radius: 0; }
+.tastie-toast[data-position="top-right"] .tastie-toast-body { border-top-right-radius: 0; }
+.tastie-toast[data-position="bottom-left"] .tastie-toast-body { border-bottom-left-radius: 0; }
+.tastie-toast[data-position="bottom-right"] .tastie-toast-body { border-bottom-right-radius: 0; }
+.tastie-toast-copy { font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; padding: 11px 13px 13px; }
+.tastie-toast-copy p { white-space: pre-wrap; max-height: 4.35em; overflow: auto; opacity: .86; }
+.tastie-toast-action {
+  display: block; width: 100%; margin-top: 9px; font-size: 12px; font-weight: 620;
+  border: 0; color: inherit; background: color-mix(in srgb, currentColor 12%, transparent);
+  border-radius: 9px; padding: 7px 8px;
+  transition: background-color 150ms ease, transform 160ms var(--ease-out);
+}
+.tastie-toast-action:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) {
+  .tastie-dismiss:hover { opacity: 1; background: color-mix(in srgb, currentColor 12%, transparent); }
+  .tastie-dismiss:hover svg { transform: rotate(90deg); }
+  .tastie-toast-action:hover { background: color-mix(in srgb, currentColor 20%, transparent); }
+}
+.tastie-toast.tastie-is-playing { animation: tastie-arrive 600ms var(--spring) both, tastie-fade 220ms ease-out both; }
+.tastie-toast.tastie-is-playing[data-phase="error"] .tastie-pill { animation: tastie-shake 420ms ease-in-out 380ms; }
+.tastie-toast.tastie-is-settling[data-phase="error"] .tastie-pill { animation: tastie-shake 420ms ease-in-out; }
+.tastie-toast:is(.tastie-is-playing, .tastie-is-settling) .tastie-pill strong { animation: tastie-text 380ms var(--ease-out) 80ms both; }
+.tastie-toast:is([data-phase="loading"], [data-phase="retrying"]) .tastie-pill strong { animation: tastie-text 380ms var(--ease-out) 80ms both, tastie-shimmer 1.6s linear infinite; }
+.tastie-toast.tastie-is-playing .tastie-signal { animation: tastie-pop 480ms var(--spring) 60ms both; }
+.tastie-toast.tastie-is-settling .tastie-signal { animation: tastie-tick 360ms var(--spring) both; }
+.tastie-toast:is([data-phase="loading"], [data-phase="retrying"]) .tastie-signal::before { opacity: .85; animation: tastie-spin 760ms linear infinite; }
+.tastie-toast:is(.tastie-is-playing, .tastie-is-settling):not([data-phase="loading"], [data-phase="retrying"]) .tastie-signal::after { animation: tastie-ripple 700ms var(--ease-out) 180ms both; }
+.tastie-toast:is([data-phase="success"], [data-phase="restored"]):is(.tastie-is-playing, .tastie-is-settling) .tastie-signal path { stroke-dasharray: 1; animation: tastie-draw 340ms var(--ease-out) 200ms both; }
+.tastie-toast:is(.tastie-is-playing, .tastie-is-settling) .tastie-toast-body { animation: tastie-reveal 520ms var(--ease-out) 70ms both; }
+.tastie-toast:is(.tastie-is-playing, .tastie-is-settling) .tastie-toast-copy { animation: tastie-copy 420ms var(--ease-out) 160ms both; }
+.tastie-toast:is(.tastie-is-playing, .tastie-is-settling) .tastie-pill::before, .tastie-toast:is(.tastie-is-playing, .tastie-is-settling) .tastie-pill::after { animation: tastie-join 160ms ease-out 70ms both; }
+.tastie-toast.tastie-is-leaving { pointer-events: none; animation: tastie-leave 260ms cubic-bezier(.4, 0, .6, 1) both; }
+@keyframes tastie-arrive { from { transform: translateY(calc(var(--offset) * 1.5)) scale(.9); } }
+@keyframes tastie-fade { from { opacity: 0; } }
+@keyframes tastie-reveal { from { clip-path: var(--reveal-from); } to { clip-path: var(--reveal-to); } }
+@keyframes tastie-copy { from { opacity: 0; transform: translateY(calc(var(--offset) / 2)); } }
+@keyframes tastie-join { from { opacity: 0; } }
+@keyframes tastie-text { from { opacity: 0; transform: translateY(3px); } }
+@keyframes tastie-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes tastie-pop { from { opacity: 0; transform: scale(.4) rotate(-45deg); } }
+@keyframes tastie-tick { from { opacity: .4; transform: scale(.6); } }
+@keyframes tastie-spin { to { transform: rotate(1turn); } }
+@keyframes tastie-ripple { from { opacity: .5; transform: scale(1); } to { opacity: 0; transform: scale(1.75); } }
+@keyframes tastie-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes tastie-shake { 20% { transform: translateX(-4px); } 40% { transform: translateX(3.5px); } 60% { transform: translateX(-2.5px); } 80% { transform: translateX(1.5px); } }
+@keyframes tastie-leave { to { opacity: 0; transform: translateY(var(--offset)) scale(.94); } }
+.tastie-toast.tastie-is-leaving.tastie-is-quick { animation-duration: 150ms; }
+.tastie-progress { position: absolute; inset: auto 13px 2px; overflow: hidden; height: 2px; border-radius: 2px; background: color-mix(in srgb, currentColor 12%, transparent); }
+.tastie-progress::after { content: ""; display: block; width: 100%; height: 100%; transform-origin: left; background: currentColor; opacity: .68; animation: tastie-progress 1.35s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes tastie-progress { from { transform: scaleX(0); } }
+.tastie-progress[role="progressbar"]::after { animation: none; transform: scaleX(var(--tastie-progress)); transition: transform 200ms linear; }
+/* Fixed width so percentage ticks never resize (and re-morph) the pill. */
+.tastie-percent { flex: none; min-width: 5ch; text-align: end; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; opacity: .72; }
+
+.tastie-viewport { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
+.tastie-toast { pointer-events: auto; font: 14px system-ui, sans-serif; }
+.tastie-toast, .tastie-toast * { box-sizing: border-box; }
+.tastie-toast button { cursor: pointer; font-family: inherit; }
+.tastie-toast-copy p { margin: 0; }
+.tastie-toast :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.tastie-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: reduce) {
+  .tastie-toast, .tastie-toast *, .tastie-toast *::before, .tastie-toast *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
+  .tastie-progress:not([role="progressbar"]) { display: none; }
+  .tastie-progress::after { transition: none; }
+}`;
