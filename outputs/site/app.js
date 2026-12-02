@@ -1,8 +1,8 @@
 import { createElement, Fragment, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import htm from "htm";
-import { tastie, Toaster } from "../tastie/index.js";
-import { createToastAudio } from "../tastie/audio.js";
+import { tastie, Toaster } from "./tastie/index.js";
+import { createToastAudio } from "./tastie/audio.js";
 
 const html = htm.bind(createElement);
 const signal = { success: "#268157", error: "#be354a", warning: "#a8620a", info: "#3563c9", loading: "#8a8a8a", delete: "#8a8a8a" };

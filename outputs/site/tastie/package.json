@@ -1,0 +1,13 @@
+{
+  "name": "tastie",
+  "version": "0.2.0",
+  "description": "Animated React toast notifications with action-specific sound effects.",
+  "author": "Joshua Co",
+  "license": "MIT",
+  "type": "module",
+  "exports": { ".": { "types": "./index.d.ts", "import": "./index.js", "default": "./index.js" } },
+  "types": "./index.d.ts",
+  "files": ["index.js", "index.d.ts", "audio.js", "styles.js", "swipe.js"],
+  "sideEffects": false,
+  "peerDependencies": { "react": ">=18" }
+}
