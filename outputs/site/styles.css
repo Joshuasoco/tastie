@@ -40,13 +40,6 @@ body::before {
   content: ""; position: absolute; inset: 0 0 auto; height: 900px; z-index: 0; pointer-events: none;
   background: radial-gradient(60% 50% at 50% 0%, var(--accent-soft), transparent 70%);
 }
-#scene {
-  position: absolute; top: 0; left: 0; width: 100%; height: 100vh; z-index: 1; pointer-events: none;
-  opacity: 0; transition: opacity 1s ease;
-  -webkit-mask-image: linear-gradient(#000 55%, transparent 100%);
-  mask-image: linear-gradient(#000 55%, transparent 100%);
-}
-#scene.is-ready { opacity: 1; }
 .nav, main, .footer { position: relative; z-index: 2; }
 
 /* Nav */
@@ -55,10 +48,7 @@ body::before {
   max-width: 1160px; margin: 0 auto; padding: 20px 24px;
 }
 .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; letter-spacing: -.03em; font-size: 17px; }
-.brand-mark { width: 26px; height: 15px; border-radius: 99px; background: var(--ink); position: relative; }
-.brand-mark::after {
-  content: ""; position: absolute; right: 3px; top: 3px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent);
-}
+.brand-mark { display: block; width: auto; height: 24px; flex: none; }
 .nav nav { display: flex; align-items: center; gap: 24px; font-size: 14px; color: var(--ink-2); }
 .nav nav a { transition: color .15s ease; }
 .version {
@@ -66,17 +56,26 @@ body::before {
   background: var(--surface); box-shadow: 0 0 0 1px var(--line-2); color: var(--ink-2);
 }
 
-/* Hero */
-.hero { max-width: 1160px; margin: 0 auto; padding: 64px 24px 112px; text-align: center; }
+/* Hero: one screen. Copy and live code on the left, the controls on the right; toasts fire over the page. */
+.hero {
+  max-width: 1160px; margin: 0 auto; padding: 24px 24px 64px;
+  min-height: calc(100svh - 76px); align-content: center;
+  display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 56px; row-gap: 28px;
+  grid-template-areas: "copy panel" "code panel";
+}
+#playground { display: contents; }
+.hero-copy { grid-area: copy; align-self: end; }
+.inspector { grid-area: panel; align-self: center; }
+.snippet { grid-area: code; align-self: start; }
 h1 {
-  margin: 0; font-weight: 600; letter-spacing: -.055em; line-height: .94;
-  font-size: clamp(52px, 8.4vw, 112px); text-wrap: balance;
+  margin: 0; font-weight: 600; letter-spacing: -.05em; line-height: .95;
+  font-size: clamp(48px, 6.4vw, 88px); text-wrap: balance;
 }
 h1 em { color: var(--accent); }
-.lede { max-width: 470px; margin: 22px auto 30px; color: var(--ink-2); font-size: 17px; text-wrap: balance; }
+.lede { max-width: 440px; margin: 20px 0 28px; color: var(--ink-2); font-size: 17px; text-wrap: pretty; }
 
 /* Install command */
-.get { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 64px; }
+.get { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .cmd, .download {
   display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; border-radius: 99px;
   font-size: 14px; cursor: pointer; border: 0;
@@ -115,6 +114,9 @@ h1 em { color: var(--accent); }
 .reveal:nth-child(2) { animation-delay: .06s; }
 .reveal:nth-child(3) { animation-delay: .1s; }
 .reveal:nth-child(4) { animation-delay: .13s; }
+/* On the panels, never on #playground: an animated ancestor would trap the fixed toast layer. */
+.inspector.reveal { animation-delay: .16s; }
+.snippet.reveal { animation-delay: .2s; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
 
 /* Scroll-in for lower sections. The class comes from an inline script, so without JS everything shows. */
@@ -127,53 +129,20 @@ h1 em { color: var(--accent); }
 .js .cues.in-view .cue { animation: rise-sm .5s var(--ease-out) var(--delay, 0ms) backwards; }
 @keyframes rise-sm { from { opacity: 0; transform: translateY(10px); } }
 
-/* Browser */
-.browser {
-  text-align: left; background: var(--surface); border-radius: 18px; overflow: hidden;
-  box-shadow: 0 0 0 1px var(--line-2), var(--shadow-lg);
+/* Toasts on this page: the site's font, even padding, and top toasts drop below the nav.
+   Scoped under .tastie-viewport because tastie injects its own styles after this file. */
+.tastie-viewport .tastie-toast {
+  --edge: 24px; font-family: var(--sans); width: min(340px, calc(100% - 2 * var(--edge)));
+  --shadow: drop-shadow(0 1px 1px rgb(13 15 18 / .12)) drop-shadow(0 8px 16px rgb(13 15 18 / .12)) drop-shadow(0 24px 40px rgb(13 15 18 / .14));
 }
-.chrome {
-  display: grid; grid-template-columns: 1fr minmax(0, 400px) 1fr; align-items: center; gap: 12px;
-  height: 46px; padding: 0 16px; background: #f7f8f9; border-bottom: 1px solid var(--line);
-}
-.lights { display: flex; gap: 7px; }
-.lights i { width: 11px; height: 11px; border-radius: 50%; background: #dcdfe4; }
-.address {
-  display: flex; align-items: center; justify-content: center; gap: 6px; height: 28px; border-radius: 99px;
-  background: var(--surface-2); font-size: 12.5px; color: var(--ink); white-space: nowrap; overflow: hidden;
-}
-.address span { color: var(--ink-3); }
-.address svg { width: 12px; height: 12px; fill: none; stroke: var(--ink-3); stroke-width: 1.4; }
-
-.browser-body { display: grid; grid-template-columns: minmax(0, 1fr) 284px; min-height: 500px; }
-
-/* Stage: tastie's viewport is fixed, so layout containment keeps toasts inside the browser. */
-.stage {
-  position: relative; contain: layout paint; overflow: hidden; background-color: #fbfbfc;
-  background-image: radial-gradient(rgb(13 15 18 / .06) 1px, transparent 1px); background-size: 18px 18px;
-}
-.stage .tastie-viewport { position: absolute; }
-.app { padding: 26px 30px; }
-.app-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
-.crumbs { font-size: 14px; color: var(--ink-3); display: flex; gap: 8px; }
-.crumbs b { color: var(--ink); font-weight: 600; }
-.avatars { display: flex; }
-.avatars i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fbfbfc; margin-left: -7px; }
-.avatars i:nth-child(1) { background: #ffb39f; }
-.avatars i:nth-child(2) { background: #9fb8ff; }
-.avatars i:nth-child(3) { background: #a5dcc0; }
-.files { list-style: none; margin: 0; padding: 0; background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(13 15 18 / .03); }
-.files li { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
-.files li:last-child { border-bottom: 0; }
-.file-icon { width: 28px; height: 28px; border-radius: 8px; flex: none; position: relative; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
-.file-icon::after { content: ""; position: absolute; inset: 9px; border-radius: 3px; background: currentColor; }
-.file-icon.fig { --c: #ef4520; } .file-icon.vid { --c: #3b63e0; } .file-icon.zip { --c: #8a909a; }
-.file-icon.pdf { --c: #d23a55; } .file-icon.img { --c: #1f8a5b; }
-.file-name { font-weight: 500; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.file-meta { color: var(--ink-3); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tastie-viewport .tastie-toast:not([data-position^="bottom"]) { top: 76px; } /* The nav is 66px tall. */
+.tastie-viewport .tastie-pill { min-height: 40px; padding: 7px 7px 7px 8px; gap: 10px; }
+.tastie-viewport .tastie-pill strong { font-size: 13.5px; font-weight: 600; letter-spacing: -.01em; padding-right: 2px; }
+.tastie-viewport .tastie-toast-copy { font-size: 13.5px; line-height: 1.5; padding: 12px 16px 14px; }
+.tastie-viewport .tastie-toast-copy p { opacity: .74; }
 
 /* Inspector */
-.inspector { border-left: 1px solid var(--line); background: var(--surface); padding: 6px 0; }
+.inspector { background: var(--surface); border-radius: 18px; padding: 4px 0; box-shadow: 0 0 0 1px var(--line-2), var(--shadow-lg); }
 .group { padding: 16px 18px; border-bottom: 1px solid var(--line); }
 .group:last-child { border-bottom: 0; }
 .group h3 { margin: 0 0 12px; font-size: 12px; font-weight: 500; color: var(--ink-3); }
@@ -272,7 +241,6 @@ input[type="range"]:enabled:active::-moz-range-thumb { transform: scale(1.15); }
 .s { color: #a6e3b8; } .k { color: #ff9a80; } .f { color: #9cc0ff; } .c { color: #7d8590; }
 
 /* Live snippet: fixed height so switching toasts never shifts the page; the swap is masked with a short blur. */
-.snippet { margin-top: 12px; }
 .snippet pre { min-height: calc(8lh + 44px); }
 .snippet code { display: block; animation: swap .22s var(--ease-out); }
 @keyframes swap { from { opacity: 0; filter: blur(2px); } }
@@ -315,27 +283,22 @@ input[type="range"]:enabled:active::-moz-range-thumb { transform: scale(1.15); }
   .cue { scroll-snap-align: start; }
 }
 @media (max-width: 860px) {
-  .browser-body { grid-template-columns: 1fr; }
-  .stage { height: 380px; }
-  .inspector { border-left: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; }
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "panel" "code"; min-height: 0; padding-top: 40px; }
+  .inspector { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .inspector .group:first-child { grid-column: 1 / -1; }
+  .inspector .group:not(:first-child) { border-bottom: 0; }
+  .inspector .group + .group + .group { border-left: 1px solid var(--line); }
   .demo-grid { grid-template-columns: repeat(4, 1fr); }
   .section-head { flex-direction: column; align-items: flex-start; }
-}
-@media (max-width: 760px) {
-  #scene { display: none; } /* Cards would hang over the headline. */
 }
 @media (max-width: 560px) {
   .nav { padding: 18px 16px; }
   .nav nav a { display: none; }
-  .hero { padding: 36px 16px 80px; }
-  .lede { font-size: 16px; margin-bottom: 36px; }
-  .chrome { grid-template-columns: auto 1fr; }
-  .chrome-end { display: none; }
-  .address span { display: none; }
-  .app { padding: 18px 16px; }
-  .file-meta { display: none; }
+  .hero { padding: 28px 16px 72px; }
+  .lede { font-size: 16px; margin-bottom: 24px; }
   .inspector { grid-template-columns: 1fr; }
+  .inspector .group:not(:last-child) { border-bottom: 1px solid var(--line); }
+  .inspector .group + .group + .group { border-left: 0; }
   .demo-grid { grid-template-columns: 1fr 1fr; }
   .section { padding: 0 16px 96px; }
   .cues { margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; }

@@ -6,41 +6,49 @@ import { createToastAudio } from "./tastie/audio.js";
 
 const html = htm.bind(createElement);
 const signal = { success: "#268157", error: "#be354a", warning: "#a8620a", info: "#3563c9", loading: "#8a8a8a", delete: "#8a8a8a" };
-const fire = kind => dispatchEvent(new CustomEvent("tastie:fire", { detail: { color: signal[kind] } }));
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 // Writes a call the way a reader would: tastie.success("Saved") or tastie.success({ ... }).
-const call = (method, input) => typeof input === "string"
-  ? `tastie.${method}(${JSON.stringify(input)});`
-  : `tastie.${method}({\n${Object.entries(input).map(([key, value]) => `  ${key}: ${JSON.stringify(value)},`).join("\n")}\n});`;
+const literal = input => typeof input === "string"
+  ? JSON.stringify(input)
+  : `{\n${Object.entries(input).map(([key, value]) => `  ${key}: ${JSON.stringify(value)},`).join("\n")}\n}`;
+const call = (method, input) => `tastie.${method}(${literal(input)});`;
+// The short title, or the title with its message when Description is on.
+const pick = (detail, title, message) => detail ? { title, message } : title;
 
 // Each demo fires a toast and knows the code that makes it.
 const basic = (id, label, title, message) => {
-  const input = detail => detail ? { title, message } : title;
+  const input = detail => pick(detail, title, message);
   return { id, label, dot: id, run: detail => tastie[id](input(detail)), code: detail => call(id, input(detail)) };
 };
 
+const publishing = "Building 24 pages and pushing them to the edge network.";
+const uploading = detail => pick(detail, "Uploading photo.png", "6.4 MB going to the Q4 Launch assets folder.");
+const uploaded = detail => pick(detail, "Upload complete", "photo.png is in Assets and ready to share with your team.");
+const trashed = "press-kit.zip stays in Trash for 30 days before it is deleted for good.";
+const restored = "press-kit.zip is back in Assets, right where you left it.";
+
 const demos = [
-  basic("success", "Success", "Changes saved", "Everyone on the project can see v12."),
-  basic("error", "Error", "Payment declined", "Your card was declined. Try another one."),
-  basic("info", "Info", "3 new comments", "Maya left feedback on hero-v4.fig."),
-  basic("warning", "Warning", "Storage almost full", "You've used 9.6 of 10 GB."),
+  basic("success", "Success", "Changes saved", "Version 12 of Q4 Launch is now visible to everyone on the project. Earlier versions stay in history."),
+  basic("error", "Error", "Payment declined", "Your bank declined the $48.00 charge. Check the card details or choose another payment method."),
+  basic("info", "Info", "3 new comments", "Maya left feedback on hero-v4.fig, and Sam and Priya replied. Open the file to read the thread."),
+  basic("warning", "Warning", "Storage almost full", "You've used 9.6 of 10 GB. New uploads pause at the limit, so clear old files or upgrade your plan."),
   { id: "promise", label: "Promise", dot: "loading",
     run: detail => tastie.promise(wait(1800).then(() => ({ url: "acme.site" })), {
-      loading: "Publishing site",
-      success: site => detail ? { title: "Site is live", message: `Deployed to ${site.url} in 1.8s.` } : "Site is live",
+      loading: pick(detail, "Publishing site", publishing),
+      success: site => pick(detail, "Site is live", `Deployed to ${site.url} in 1.8s. The previous build is kept for one-click rollback.`),
       error: "Publish failed",
-    }).then(() => fire("success"), () => {}),
+    }),
     code: detail => [
       "tastie.promise(publish(), {",
-      '  loading: "Publishing site",',
+      detail ? `  loading: { title: "Publishing site", message: ${JSON.stringify(publishing)} },` : '  loading: "Publishing site",',
       detail ? '  success: site => ({ title: "Site is live", message: `Deployed to ${site.url}` }),' : '  success: "Site is live",',
       '  error: "Publish failed",',
       "});",
     ].join("\n") },
   { id: "upload", label: "Upload", dot: "loading",
-    run: () => {
-      const id = tastie.loading("Uploading photo.png");
+    run: detail => {
+      const id = tastie.loading(uploading(detail));
       let percent = 0;
       const timer = setInterval(() => {
         percent += 6 + Math.random() * 14;
@@ -49,22 +57,23 @@ const demos = [
           return;
         }
         clearInterval(timer);
-        if (tastie.settle(id, "success", "Upload complete")) fire("success");
+        tastie.settle(id, "success", uploaded(detail));
       }, 260);
     },
-    code: () => [
-      'const id = tastie.loading("Uploading photo.png");',
+    code: detail => [
+      `const id = ${call("loading", uploading(detail))}`,
       "tastie.progress(id, 64);",
-      'tastie.settle(id, "success", "Upload complete");',
+      `tastie.settle(id, "success", ${literal(uploaded(detail))});`,
     ].join("\n") },
   { id: "undo", label: "Undo", dot: "delete",
-    run: () => tastie.info({
-      title: "File moved to Trash", cue: "delete", duration: null,
-      action: { label: "Undo", onClick: () => { tastie.success({ title: "File restored", cue: "restored" }); fire("success"); } },
+    run: detail => tastie.info({
+      title: "File moved to Trash", ...(detail && { message: trashed }), cue: "delete", duration: null,
+      action: { label: "Undo", onClick: () => tastie.success({ title: "File restored", ...(detail && { message: restored }), cue: "restored" }) },
     }),
-    code: () => [
+    code: detail => [
       "tastie.info({",
       '  title: "File moved to Trash",',
+      ...(detail ? [`  message: ${JSON.stringify(trashed)},`] : []),
       '  cue: "delete",',
       "  duration: null,",
       '  action: { label: "Undo", onClick: restore },',
@@ -73,9 +82,9 @@ const demos = [
   { id: "dismiss", label: "Dismiss", dot: null, run: () => tastie.dismiss(), code: () => "tastie.dismiss();" },
 ];
 
-// Only the props that differ from Toaster's defaults (top-right, #1b1b1b, sound on, volume 1).
+// Only the props that differ from Toaster's defaults (top-right, #1b1b1b, sound on, volume 1), plus expand.
 function toasterCode({ position, fill, sound, volume }) {
-  const props = [];
+  const props = ['expand="hover"'];
   if (position !== "top-right") props.push(`position="${position}"`);
   if (fill !== "#1b1b1b") props.push(`fill="${fill}"`);
   if (!sound) props.push("sound={false}");
@@ -112,7 +121,7 @@ const copyButton = html`
   </button>`;
 
 function Playground() {
-  const [position, setPosition] = useState("top-right");
+  const [position, setPosition] = useState("top-center"); // Clear of the nav and the controls.
   const [fill, setFill] = useState("#1b1b1b");
   const [sound, setSound] = useState(true);
   const [volume, setVolume] = useState(0.6);
@@ -122,8 +131,7 @@ function Playground() {
   useEffect(() => {
     // A quiet hello: browsers block audio before the first interaction anyway.
     const timer = setTimeout(() => {
-      tastie.info({ title: "Welcome to Tastie", message: "Fire any toast to hear it.", sound: false });
-      fire("info");
+      tastie.info({ title: "Welcome to Tastie", message: "Hover a toast to read the details. Fire one from the panel to hear its sound.", sound: false });
     }, 900);
     return () => clearTimeout(timer);
   }, []);
@@ -131,7 +139,6 @@ function Playground() {
   const run = demo => {
     setActive(demo.id);
     demo.run(detail);
-    if (demo.dot) fire(demo.dot);
   };
 
   const demo = demos.find(d => d.id === active);
@@ -140,32 +147,8 @@ function Playground() {
 
   return html`
     <${Fragment}>
-      <div class="browser">
-        <div class="chrome">
-          <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="address">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v6.5h-9z"/></svg>
-            acme.app<span>/projects/q4-launch</span>
-          </div>
-          <div class="chrome-end" aria-hidden="true"></div>
-        </div>
-
-        <div class="browser-body">
-          <div class="stage" aria-label="Demo app">
-            <div class="app">
-              <div class="app-top">
-                <div class="crumbs"><b>Q4 Launch</b><span>/</span>Assets</div>
-                <div class="avatars" aria-hidden="true"><i></i><i></i><i></i></div>
-              </div>
-              <ul class="files" aria-hidden="true">
-                ${[["hero-v4.fig", "Edited 2 min ago", "fig"], ["launch-film.mp4", "1.2 GB", "vid"], ["press-kit.zip", "48 MB", "zip"], ["copy-deck.pdf", "Edited yesterday", "pdf"], ["photo.png", "6.4 MB", "img"]].map(([name, meta, type]) => html`
-                  <li key=${name}><span class=${"file-icon " + type}></span><span class="file-name">${name}</span><span class="file-meta">${meta}</span></li>`)}
-              </ul>
-            </div>
-            <${Toaster} position=${position} fill=${fill} sound=${sound} volume=${volume} />
-          </div>
-
-          <aside class="inspector" aria-label="Playground controls">
+      <${Toaster} position=${position} fill=${fill} sound=${sound} volume=${volume} expand="hover" />
+          <aside class="inspector reveal" aria-label="Playground controls">
             <div class="group">
               <h3>Fire a toast</h3>
               <div class="demo-grid">
@@ -213,13 +196,11 @@ function Playground() {
               </label>
             </div>
           </aside>
-        </div>
-      </div>
 
-      <div class="code snippet">
-        <div class="code-bar"><span>Code for this toast</span>${copyButton}</div>
-        <pre><code key=${snippet}>${highlight(snippet)}</code></pre>
-      </div>
+          <div class="code snippet reveal">
+            <div class="code-bar"><span>Code for this toast</span>${copyButton}</div>
+            <pre><code key=${snippet}>${highlight(snippet)}</code></pre>
+          </div>
     <//>`;
 }
 

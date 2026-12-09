@@ -98,7 +98,7 @@ function inkFor(fill) {
   return .2126 * r + .7152 * g + .0722 * b > .179 ? "#000" : "#fff";
 }
 
-export function Toaster({ position = "top-right", sound = true, volume = 1, duration = 6000, fill = "#1b1b1b" } = {}) {
+export function Toaster({ position = "top-right", sound = true, volume = 1, duration = 6000, fill = "#1b1b1b", expand = "always" } = {}) {
   const audio = useRef(null);
   const soundOn = useRef(sound);
   const level = useRef(volume);
@@ -110,6 +110,7 @@ export function Toaster({ position = "top-right", sound = true, volume = 1, dura
   const [leaving, setLeaving] = useState(null);
   const pill = useRef(null);
   const pillSize = useRef(null);
+  const wasOpen = useRef(true);
 
   useEffect(() => {
     soundOn.current = sound;
@@ -217,10 +218,20 @@ export function Toaster({ position = "top-right", sound = true, volume = 1, dura
   const color = hexColor(shown?.fill) ?? hexColor(fill) ?? "#1b1b1b";
   const action = shown?.action;
   const measured = shown?.kind === "loading" && shown.progress !== undefined;
+  // expand="hover": the message opens on hover or keyboard focus. It stays open on touch screens (no hover)
+  // and when there is an action, so a button is never hidden. A leaving toast keeps the state it had.
+  if (notice) wasOpen.current = (notice.expand ?? expand) !== "hover" || Boolean(action) || hovered || focused || !matchMedia("(hover: hover)").matches;
+  const open = wasOpen.current;
   return h(Fragment, null,
     h("style", null, styles),
     h("span", { className: "tastie-status", role: "status", "aria-atomic": true }, announcement),
     shown && h("div", { className: "tastie-viewport" },
+      // Blur, then threshold the alpha: where the pill meets the body, the gap fills in and the two shapes melt together.
+      h("svg", { width: 0, height: 0, "aria-hidden": true, focusable: false, style: { position: "absolute" } },
+        h("filter", { id: "tastie-goo", x: "-20%", y: "-100%", width: "140%", height: "300%", colorInterpolationFilters: "sRGB" },
+          h("feGaussianBlur", { in: "SourceGraphic", stdDeviation: 6, result: "blur" }),
+          h("feColorMatrix", { in: "blur", values: "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -10", result: "goo" }),
+          h("feComposite", { in: "SourceGraphic", in2: "goo", operator: "atop" }))),
       h("div", {
         key: shown.id, ref: toast, className: notice ? "tastie-toast tastie-is-playing" : "tastie-toast tastie-is-leaving",
         role: "group", "aria-label": "Notification", "aria-hidden": notice ? undefined : true,
@@ -240,7 +251,7 @@ export function Toaster({ position = "top-right", sound = true, volume = 1, dura
           "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": shown.progress, style: { "--tastie-progress": shown.progress / 100 },
         } : { className: "tastie-progress", "aria-hidden": true }),
         h("button", { className: "tastie-dismiss", type: "button", "aria-label": "Dismiss toast", onClick: () => dismiss(shown.id) }, icon("close"))),
-      (shown.message || action) && h("div", { className: "tastie-toast-body" },
+      (shown.message || action) && h("div", { className: "tastie-toast-body", hidden: !open },
         h("div", { className: "tastie-toast-copy" },
           shown.message && h("p", null, shown.message),
           action && h("button", { className: "tastie-toast-action", type: "button", onClick: action.onClick }, action.label))))));

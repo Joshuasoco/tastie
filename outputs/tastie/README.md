@@ -68,6 +68,7 @@ request.send(file);
 - Pass a hex `fill` color, `#rgb` or `#rrggbb`. Tastie selects contrasting text. Other values fall back to the default.
 - Set `volume` from 0 to 1 on the Toaster, or on an individual toast. The default is 1.
 - Set `sound={false}` on the Toaster to mute, or `sound: false` on an individual toast. Audio requires browser playback permission, typically unlocked by user interaction.
+- Set `expand="hover"` to show only the title until the toast is hovered or focused; the message then opens beneath it. Touch screens, which cannot hover, and toasts with an action always show the message. The default is `"always"`.
 - On touch screens, swipe a toast sideways to dismiss it. The close button still works.
 - Add an `action` with a `label` and an `onClick` callback. Use the `cue` option to select loading, success, error, delete, restored, retry, or message. Info toasts play the message chime by default.
 
