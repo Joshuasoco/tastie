@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tastie — React toasts with crunch</title>
 <meta name="description" content="Animated React toast notifications with spring motion, morphing states and synthesized sound.">
-<meta name="theme-color" content="#f2f3f5">
+<meta name="theme-color" content="#f6efe9">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script type="importmap">
 {
   "imports": {
@@ -25,65 +25,72 @@
 <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
+<div class="wallpaper" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
-<header class="nav">
+<header class="nav glass">
   <a class="brand" href="#top" aria-label="Tastie home">
     <img class="brand-mark" src="logo.png" alt="" width="37" height="24">tastie
   </a>
-  <nav>
+  <nav aria-label="Sections">
+    <a href="#try">Playground</a>
     <a href="#sounds">Sounds</a>
     <a href="#install">Install</a>
-    <span class="version">v0.3.0</span>
   </nav>
+  <label class="glass-dial" title="Glass: clear to tinted">
+    <span class="sr-only">Glass tint</span>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg>
+    <input id="glass" type="range" min="0" max="1" step="0.05" value="0.5">
+  </label>
+  <span class="version">v0.3.0</span>
 </header>
 
-<main id="top">
-  <section class="hero">
-    <div class="hero-copy">
+<main id="top" class="rail-wrap" style="--pages: 4">
+  <i class="snap" style="--i: 0" aria-hidden="true"></i><i class="snap" style="--i: 1" aria-hidden="true"></i><i class="snap" style="--i: 2" aria-hidden="true"></i><i class="snap" style="--i: 3" aria-hidden="true"></i>
+  <div class="rail">
+  <section class="intro panel" aria-label="Tastie">
+    <p class="eyebrow reveal"><span class="eyebrow-dot" aria-hidden="true"></span>React 18 and up. No dependencies.</p>
     <h1 class="reveal">Toasts with <em>crunch.</em></h1>
     <p class="lede reveal">Spring-loaded React toasts that morph between states and play a tiny synthesized sound.</p>
     <div class="get reveal">
-      <button class="cmd" type="button" data-copy="npm i tastie" aria-label="Copy npm i tastie">
+      <a class="download" href="tastie-0.3.0.tgz" download>Download v0.3.0</a>
+      <button class="cmd glass" type="button" data-copy="npm i tastie" aria-label="Copy npm i tastie">
         <span class="cmd-prompt" aria-hidden="true">$</span> npm i tastie
         <span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span>
       </button>
-      <a class="download" href="tastie-0.3.0.tgz" download>Download v0.3.0</a>
     </div>
+  </section>
+
+  <section id="try" class="stage panel">
+    <div class="section-head">
+      <p class="kicker">Playground</p>
+      <h2>Fire a toast. <em>Watch it land.</em></h2>
+      <p class="section-note">Pick a type, a spot and a fill. Hover a toast to read the details.</p>
     </div>
     <div id="playground"></div>
   </section>
 
-  <section id="sounds" class="section">
+  <section id="sounds" class="section panel">
     <div class="section-head" data-reveal>
-      <h2>Every toast<br><em>has a sound.</em></h2>
+      <p class="kicker">Sound</p>
+      <h2>Every toast <em>has a sound.</em></h2>
       <p class="section-note">Seven short cues, synthesized in the browser. No audio files to ship. Tap one to hear it.</p>
     </div>
     <div class="cues" role="group" aria-label="Play the sound cues" data-reveal></div>
   </section>
 
-  <section id="install" class="section">
-    <div class="section-head" data-reveal>
-      <h2>Mount once.<br><em>Toast anywhere.</em></h2>
-      <p class="section-note">Drop in one <code>&lt;Toaster /&gt;</code>, then call <code>tastie.success()</code> from anywhere. No hooks, no context.</p>
-    </div>
-    <div class="code" data-reveal>
-      <div class="code-bar">
-        <span>app.jsx</span>
-        <button class="code-copy" type="button" aria-label="Copy code"><span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span></button>
+  <section id="install" class="section panel">
+    <div class="install glass" data-reveal>
+      <div class="install-copy">
+        <p class="kicker">Install</p>
+        <h2>Mount once. <em>Toast anywhere.</em></h2>
+        <p class="section-note">Drop in one <code>&lt;Toaster /&gt;</code>, then call <code>tastie.success()</code> from anywhere. The code updates with the last toast you fired.</p>
       </div>
-      <pre><code><span class="k">import</span> { tastie, Toaster } <span class="k">from</span> <span class="s">"tastie"</span>;
-
-<span class="k">export default function</span> <span class="f">App</span>() {
-  <span class="k">return</span> (
-    &lt;&gt;
-      &lt;<span class="f">Toaster</span> position=<span class="s">"top-center"</span> /&gt;
-      &lt;button onClick={() =&gt; tastie.<span class="f">success</span>(<span class="s">"Changes saved"</span>)}&gt;Save&lt;/button&gt;
-    &lt;/&gt;
-  );
-}</code></pre>
+      <div id="snippet-slot"></div>
     </div>
   </section>
+  </div>
 </main>
+
 
 <footer class="footer">
   <span>Tastie by Joshua Co</span>
@@ -99,6 +106,56 @@
     if (entry.isIntersecting) { entry.target.classList.add("in-view"); io.unobserve(entry.target); }
   }), { rootMargin: "0px 0px -80px" });
   document.querySelectorAll("[data-reveal]").forEach(el => io.observe(el));
+
+  // Glass tint, like iOS 27's clear-to-tinted setting: one variable every glass surface reads.
+  const glass = document.getElementById("glass");
+  const tint = () => {
+    document.documentElement.style.setProperty("--glass", glass.value);
+    glass.style.setProperty("--v", glass.value);
+  };
+  glass.addEventListener("input", tint);
+  tint();
+
+  // Sideways pages: on wide screens the page scrolls down as usual, and that scroll slides the rail sideways.
+  // Moving scrollLeft (not a transform) keeps fixed toasts on the viewport and the glass blurring what is behind.
+  const wrap = document.querySelector(".rail-wrap");
+  const rail = wrap.querySelector(".rail");
+  const pages = [...rail.children];
+  const sideways = matchMedia("(min-width: 861px) and (min-height: 640px)");
+  const span = () => wrap.offsetHeight - innerHeight;
+  const slide = () => rail.scrollWidth - rail.clientWidth;
+  let placed = 0; // The scrollLeft sync() last set, so the rail's own scroll event can tell it apart.
+  function sync() {
+    if (!sideways.matches) return;
+    const progress = Math.min(1, Math.max(0, (scrollY - wrap.offsetTop) / span()));
+    rail.scrollLeft = progress * slide();
+    placed = rail.scrollLeft;
+  }
+  const go = i => scrollTo({ top: wrap.offsetTop + span() * i / (pages.length - 1), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  addEventListener("scroll", sync, { passive: true });
+  addEventListener("resize", sync);
+  sideways.addEventListener("change", () => { rail.scrollLeft = 0; sync(); });
+  // Section links go to their page, not to the top of the rail.
+  document.addEventListener("click", event => {
+    const link = event.target.closest('a[href^="#"]');
+    const page = link && pages.indexOf(document.querySelector(link.hash));
+    if (!sideways.matches || page === null || page < 0) return;
+    event.preventDefault();
+    go(page);
+  });
+  // Tabbing into a later page scrolls the rail itself; bring the page scroll along so the two never disagree.
+  // Scrolls that sync() caused are skipped, or they would fight a smooth scroll frame by frame.
+  rail.addEventListener("scroll", () => {
+    if (!sideways.matches || Math.abs(rail.scrollLeft - placed) < 2) return;
+    const top = wrap.offsetTop + rail.scrollLeft / slide() * span();
+    if (Math.abs(top - scrollY) > 2) scrollTo({ top, behavior: "auto" });
+  }, { passive: true });
+  sync();
+
+  // The playground gets the whole screen: the nav tucks away while it is mostly in view.
+  const nav = document.querySelector(".nav");
+  new IntersectionObserver(([entry]) => nav.classList.toggle("is-tucked", entry.intersectionRatio > .6), { threshold: [0, .6, 1] })
+    .observe(document.getElementById("try"));
 </script>
 </body>
 </html>

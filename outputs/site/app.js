@@ -148,7 +148,7 @@ function Playground() {
   const snippet = `${toasterCode({ position, fill, sound, volume, haptics })}\n\n${demo ? demo.code(detail) : "// Fire a toast to see its code"}`;
   const at = positions.indexOf(position);
   // The Toaster renders into <body>, so no ancestor (a sticky rail, an animated panel) can trap its fixed layer.
-  // A page can show the snippet elsewhere (ios.html puts it on its Install page) by providing #snippet-slot.
+  // The page shows the snippet on its Install page through #snippet-slot; without one it renders in place.
   const slot = document.getElementById("snippet-slot");
   const code = html`
     <div class="code snippet reveal">
