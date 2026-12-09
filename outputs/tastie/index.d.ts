@@ -8,8 +8,10 @@ export interface ToasterProps {
   duration?: number | null;
   /** Hex color, `#rgb` or `#rrggbb`. Other values fall back to the default `#1b1b1b`. */
   fill?: string;
-  /** `"hover"` shows only the title until the toast is hovered or focused. Default `"always"`. */
+  /** `"hover"` shows the message on arrival, then only the title after the pointer has hovered and left; hover or focus reopens it. Default `"always"`. */
   expand?: "always" | "hover";
+  /** Vibrate with each toast: Android's Vibration API, one system tap on iOS 18+ Safari. Default `false`. */
+  haptics?: boolean;
 }
 export interface TastieOptions extends ToasterProps {
   title: string;

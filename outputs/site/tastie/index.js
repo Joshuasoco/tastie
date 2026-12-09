@@ -1,7 +1,8 @@
 "use client";
 
-import { createElement as h, Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createElement as h, Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createToastAudio } from "./audio.js";
+import { playHaptic } from "./haptics.js";
 import { styles } from "./styles.js";
 import { swipeToDismiss } from "./swipe.js";
 
@@ -9,8 +10,7 @@ const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLay
 const listeners = new Set();
 let current = null;
 let sequence = 0;
-const snapshot = () => current;
-const serverSnapshot = () => null;
+let stamps = 0; // Bumps on every non-tick publish, so a repeat or a phase change restarts the countdown ring.
 
 // A tick updates the live toast in place: no sound, no focus bookkeeping.
 function publish(notice, tick = false) {
@@ -18,10 +18,18 @@ function publish(notice, tick = false) {
   for (const listener of listeners) listener(tick);
 }
 
-function show(kind, input, id = ++sequence) {
+function show(kind, input, id) {
   const options = typeof input === "string" ? { title: input } : input;
   if (!options || typeof options.title !== "string") throw new TypeError("Tastie requires a toast title.");
-  if (typeof window !== "undefined") publish({ ...options, kind, id });
+  // The same toast again (same kind, title and message) bumps the live one and counts, instead of replaying it.
+  const repeat = id === undefined && kind !== "loading" && current?.kind === kind
+    && current.title === options.title && (current.message ?? "") === (options.message ?? "");
+  if (repeat) {
+    publish({ ...current, ...options, kind, count: (current.count ?? 1) + 1, stamp: ++stamps });
+    return current.id;
+  }
+  id ??= ++sequence;
+  if (typeof window !== "undefined") publish({ ...options, kind, id, stamp: ++stamps });
   return id;
 }
 
@@ -98,14 +106,16 @@ function inkFor(fill) {
   return .2126 * r + .7152 * g + .0722 * b > .179 ? "#000" : "#fff";
 }
 
-export function Toaster({ position = "top-right", sound = true, volume = 1, duration = 6000, fill = "#1b1b1b", expand = "always" } = {}) {
+export function Toaster({ position = "top-right", sound = true, volume = 1, duration = 6000, fill = "#1b1b1b", expand = "always", haptics = false } = {}) {
   const audio = useRef(null);
   const soundOn = useRef(sound);
+  const hapticsOn = useRef(haptics);
   const level = useRef(volume);
   const toast = useRef(null);
   const previousFocus = useRef(null);
   const liveId = useRef(undefined);
   const [hovered, setHovered] = useState(false);
+  const [peeked, setPeeked] = useState(false); // expand="hover": the pointer has been over this toast and left.
   const [focused, setFocused] = useState(false);
   const [leaving, setLeaving] = useState(null);
   const pill = useRef(null);
@@ -114,20 +124,22 @@ export function Toaster({ position = "top-right", sound = true, volume = 1, dura
 
   useEffect(() => {
     soundOn.current = sound;
+    hapticsOn.current = haptics;
     level.current = volume;
     if (!sound) audio.current?.stop();
-  }, [sound, volume]);
+  }, [sound, volume, haptics]);
 
   const subscribe = useCallback(listener => {
     function changed(tick) {
       if (tick) return listener();
+      const cue = current && (current.cue ?? { info: "message", warning: "error" }[current.kind] ?? current.kind);
       if (current && soundOn.current && current.sound !== false) {
         audio.current ??= createToastAudio();
-        const defaultCue = { info: "message", warning: "error" }[current.kind] ?? current.kind;
-        void audio.current.play(current.cue ?? defaultCue, current.volume ?? level.current);
+        void audio.current.play(cue, current.volume ?? level.current);
       } else {
         audio.current?.stop();
       }
+      if (current && (current.haptics ?? hapticsOn.current)) playHaptic(cue);
       // Focus inside a toast that is dismissed or replaced goes back to where it was; a settle keeps the same ID.
       const focusInside = toast.current?.contains(document.activeElement);
       if (focusInside && current?.id !== liveId.current) previousFocus.current?.focus();
@@ -147,7 +159,14 @@ export function Toaster({ position = "top-right", sound = true, volume = 1, dura
     };
   }, []);
 
-  const notice = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+  // Plain state, not useSyncExternalStore: with the render-phase updates below, its snapshot check could miss
+  // the change back to "no toast", so a dismiss from a timer or a promise never re-rendered and the toast stayed.
+  const [notice, setNotice] = useState(null);
+  useEffect(() => {
+    const stop = subscribe(() => setNotice(current));
+    setNotice(current); // Anything published between render and subscribe.
+    return stop;
+  }, [subscribe]);
   const timeout = notice?.duration === undefined ? duration : notice.duration;
   const [pageHidden, setPageHidden] = useState(false);
   useEffect(() => {
@@ -179,6 +198,7 @@ export function Toaster({ position = "top-right", sound = true, volume = 1, dura
   const noticeId = notice?.id;
   useClientLayoutEffect(() => {
     setHovered(Boolean(toast.current?.matches(":hover")));
+    setPeeked(false);
     setFocused(Boolean(toast.current?.contains(document.activeElement)));
   }, [noticeId, notice?.kind]);
   useEffect(() => {
@@ -201,9 +221,9 @@ export function Toaster({ position = "top-right", sound = true, volume = 1, dura
   const shown = notice ?? leaving;
 
   // Progress is a separate field, so percentage ticks leave the status text unchanged.
-  const announcement = notice?.message
+  const announcement = !notice ? "" : (notice.message
     ? notice.title + (/[.!?…:]$/.test(notice.title) ? " " : ". ") + notice.message
-    : notice?.title;
+    : notice.title) + (notice.count > 1 ? ` (${notice.count})` : "");
 
   // When a promise toast changes phase, morph the pill to its new width instead of snapping.
   useClientLayoutEffect(() => {
@@ -215,12 +235,19 @@ export function Toaster({ position = "top-right", sound = true, volume = 1, dura
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     element.animate([{ width: before.width + "px" }, { width: element.offsetWidth + "px" }], { duration: 420, easing: "cubic-bezier(.22, 1, .36, 1)" });
   }, [shown]);
+  useClientLayoutEffect(() => {
+    if (!(notice?.count > 1) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    pill.current?.animate([{ scale: 1 }, { scale: 1.07 }, { scale: 1 }], { duration: 420, easing: "cubic-bezier(.34, 1.56, .64, 1)" });
+  }, [notice?.count]);
   const color = hexColor(shown?.fill) ?? hexColor(fill) ?? "#1b1b1b";
   const action = shown?.action;
   const measured = shown?.kind === "loading" && shown.progress !== undefined;
-  // expand="hover": the message opens on hover or keyboard focus. It stays open on touch screens (no hover)
-  // and when there is an action, so a button is never hidden. A leaving toast keeps the state it had.
-  if (notice) wasOpen.current = (notice.expand ?? expand) !== "hover" || Boolean(action) || hovered || focused || !matchMedia("(hover: hover)").matches;
+  const shownTimeout = shown?.duration === undefined ? duration : shown.duration;
+  const ring = shown && shown.kind !== "loading" && typeof shownTimeout === "number" && shownTimeout > 0 ? shownTimeout : 0;
+  // expand="hover": the message shows when the toast arrives; once the pointer has been over it and left, only the
+  // title stays until the next hover or keyboard focus. Touch screens (no hover) and toasts with an action keep it
+  // open, so a button is never hidden. A leaving toast keeps the state it had.
+  if (notice) wasOpen.current = (notice.expand ?? expand) !== "hover" || Boolean(action) || hovered || focused || !peeked || !matchMedia("(hover: hover)").matches;
   const open = wasOpen.current;
   return h(Fragment, null,
     h("style", null, styles),
@@ -236,15 +263,22 @@ export function Toaster({ position = "top-right", sound = true, volume = 1, dura
         key: shown.id, ref: toast, className: notice ? "tastie-toast tastie-is-playing" : "tastie-toast tastie-is-leaving",
         role: "group", "aria-label": "Notification", "aria-hidden": notice ? undefined : true,
         "data-position": shown.position ?? position, "data-phase": shown.kind,
+        "data-paused": hovered || focused || pageHidden ? "" : undefined,
         style: { "--toast-fill": color, "--toast-ink": inkFor(color) },
-        onPointerEnter: () => setHovered(true), onPointerLeave: () => setHovered(false),
+        onPointerEnter: () => setHovered(true), onPointerLeave: () => { setHovered(false); setPeeked(true); },
         onFocus: () => setFocused(true),
         onBlur: event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); },
         onKeyDown: event => { if (event.key === "Escape") { event.stopPropagation(); dismiss(shown.id); } },
       },
       h("div", { className: "tastie-pill", key: shown.id + shown.kind, ref: pill },
-        h("span", { className: "tastie-signal", "aria-hidden": true }, icon(symbols[shown.cue] ?? symbols[shown.kind])),
+        h("span", { className: "tastie-signal", "aria-hidden": true },
+          icon(symbols[shown.cue] ?? symbols[shown.kind]),
+          // Countdown ring: drains over the toast's time and freezes while the timer is paused. Keyed so a repeat restarts it.
+          ring > 0 && h("svg", { className: "tastie-countdown", key: shown.stamp, viewBox: "0 0 32 32", style: { "--tastie-duration": ring + "ms" } },
+            h("circle", { className: "tastie-track", cx: 16, cy: 16, r: 15 }),
+            h("circle", { className: "tastie-time", cx: 16, cy: 16, r: 15, pathLength: 1 }))),
         h("strong", null, shown.title),
+        shown.count > 1 && h("span", { className: "tastie-count", key: shown.count, "aria-hidden": true }, "×" + shown.count),
         measured && h("span", { className: "tastie-percent", "aria-hidden": true }, shown.progress + "%"),
         shown.kind === "loading" && h("div", measured ? {
           className: "tastie-progress", role: "progressbar", "aria-label": shown.title,
