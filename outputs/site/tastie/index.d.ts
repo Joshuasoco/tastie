@@ -8,6 +8,8 @@ export interface ToasterProps {
   duration?: number | null;
   /** Hex color, `#rgb` or `#rrggbb`. Other values fall back to the default `#1b1b1b`. */
   fill?: string;
+  /** `"hover"` shows only the title until the toast is hovered or focused. Default `"always"`. */
+  expand?: "always" | "hover";
 }
 export interface TastieOptions extends ToasterProps {
   title: string;

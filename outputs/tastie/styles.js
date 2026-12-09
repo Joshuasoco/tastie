@@ -1,12 +1,12 @@
 export const styles = `.tastie-toast {
   --edge: 26px; --join: 14px; --curve: at top left; --radius: 18px 18px 0 0;
-  --origin: right top; --offset: -8px;
+  --origin: right top; --offset: -8px; --shake: none;
   --spring: cubic-bezier(.22, 1, .36, 1); --ease-out: cubic-bezier(.23, 1, .32, 1);
   --shadow: drop-shadow(0 1px 1px rgb(0 0 0 / .1)) drop-shadow(0 10px 22px rgb(0 0 0 / .17));
   --reveal-from: inset(0 0 100% 0 round 0 0 17px 17px); --reveal-to: inset(0 0 0 0 round 0 0 17px 17px);
   position: absolute; z-index: 1; inset: var(--edge) var(--edge) auto auto;
   width: min(318px, calc(100% - 2 * var(--edge))); display: flex; flex-direction: column; align-items: end;
-  color: var(--toast-ink, white); filter: var(--shadow); transform-origin: var(--origin);
+  color: var(--toast-ink, white); filter: var(--shadow); filter: url(#tastie-goo) var(--shadow); transform-origin: var(--origin);
   touch-action: pan-y;
 }
 @supports (animation-timing-function: linear(0, 1)) {
@@ -64,6 +64,9 @@ export const styles = `.tastie-toast {
 .tastie-toast[data-position="bottom-left"] .tastie-toast-body { border-bottom-left-radius: 0; }
 .tastie-toast[data-position="bottom-right"] .tastie-toast-body { border-bottom-right-radius: 0; }
 .tastie-toast-copy { font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; padding: 11px 13px 13px; }
+/* The message lines up with the pill: left, centre or right, like the toast's position. */
+.tastie-toast[data-position$="center"] .tastie-toast-copy { text-align: center; }
+.tastie-toast[data-position$="right"] .tastie-toast-copy { text-align: end; }
 .tastie-toast-copy p { white-space: pre-wrap; max-height: 4.35em; overflow: auto; opacity: .86; }
 .tastie-toast-action {
   display: block; width: 100%; margin-top: 9px; font-size: 12px; font-weight: 620;
@@ -77,9 +80,11 @@ export const styles = `.tastie-toast {
   .tastie-dismiss:hover svg { transform: rotate(90deg); }
   .tastie-toast-action:hover { background: color-mix(in srgb, currentColor 20%, transparent); }
 }
-.tastie-toast.tastie-is-playing { animation: tastie-arrive 600ms var(--spring) both, tastie-fade 220ms ease-out both; }
-.tastie-toast.tastie-is-playing[data-phase="error"] .tastie-pill { animation: tastie-shake 420ms ease-in-out 380ms; }
-.tastie-toast.tastie-is-settling[data-phase="error"] .tastie-pill { animation: tastie-shake 420ms ease-in-out; }
+.tastie-toast.tastie-is-playing { animation: tastie-arrive 600ms var(--spring) both, tastie-fade 220ms ease-out both, var(--shake) 460ms ease-in-out 380ms; }
+/* An error shakes the whole toast, pill and body as one. The shake moves the translate property, which stacks on the
+   arrive and swipe transforms instead of replacing them. A promise or upload that settles as an error
+   shakes too: adding the name to the running list starts only the shake. */
+.tastie-toast[data-phase="error"] { --shake: tastie-shake; }
 .tastie-toast:is(.tastie-is-playing, .tastie-is-settling) .tastie-pill strong { animation: tastie-text 380ms var(--ease-out) 80ms both; }
 .tastie-toast:is([data-phase="loading"], [data-phase="retrying"]) .tastie-pill strong { animation: tastie-text 380ms var(--ease-out) 80ms both, tastie-shimmer 1.6s linear infinite; }
 .tastie-toast.tastie-is-playing .tastie-signal { animation: tastie-pop 480ms var(--spring) 60ms both; }
@@ -96,14 +101,15 @@ export const styles = `.tastie-toast {
 @keyframes tastie-reveal { from { clip-path: var(--reveal-from); } to { clip-path: var(--reveal-to); } }
 @keyframes tastie-copy { from { opacity: 0; transform: translateY(calc(var(--offset) / 2)); } }
 @keyframes tastie-join { from { opacity: 0; } }
-@keyframes tastie-text { from { opacity: 0; transform: translateY(3px); } }
+@keyframes tastie-text { from { opacity: 0; transform: translateY(3px); filter: blur(6px); } }
 @keyframes tastie-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @keyframes tastie-pop { from { opacity: 0; transform: scale(.4) rotate(-45deg); } }
 @keyframes tastie-tick { from { opacity: .4; transform: scale(.6); } }
 @keyframes tastie-spin { to { transform: rotate(1turn); } }
 @keyframes tastie-ripple { from { opacity: .5; transform: scale(1); } to { opacity: 0; transform: scale(1.75); } }
 @keyframes tastie-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes tastie-shake { 20% { transform: translateX(-4px); } 40% { transform: translateX(3.5px); } 60% { transform: translateX(-2.5px); } 80% { transform: translateX(1.5px); } }
+/* A damped "no": five swings that shrink, then settle. */
+@keyframes tastie-shake { 14% { translate: -6px; } 30% { translate: 5px; } 46% { translate: -3.5px; } 62% { translate: 2px; } 78% { translate: -1px; } }
 @keyframes tastie-leave { to { opacity: 0; transform: translateY(var(--offset)) scale(.94); } }
 .tastie-toast.tastie-is-leaving.tastie-is-quick { animation-duration: 150ms; }
 .tastie-progress { position: absolute; inset: auto 13px 2px; overflow: hidden; height: 2px; border-radius: 2px; background: color-mix(in srgb, currentColor 12%, transparent); }
@@ -114,7 +120,7 @@ export const styles = `.tastie-toast {
 .tastie-percent { flex: none; min-width: 5ch; text-align: end; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; opacity: .72; }
 
 .tastie-viewport { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
-.tastie-toast { pointer-events: auto; font: 14px system-ui, sans-serif; }
+.tastie-toast { pointer-events: auto; font: 14px system-ui, sans-serif; text-align: start; }
 .tastie-toast, .tastie-toast * { box-sizing: border-box; }
 .tastie-toast button { cursor: pointer; font-family: inherit; }
 .tastie-toast-copy p { margin: 0; }
