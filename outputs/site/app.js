@@ -1,4 +1,5 @@
 import { createElement, Fragment, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import htm from "htm";
 import { tastie, Toaster } from "./tastie/index.js";
@@ -82,11 +83,12 @@ const demos = [
   { id: "dismiss", label: "Dismiss", dot: null, run: () => tastie.dismiss(), code: () => "tastie.dismiss();" },
 ];
 
-// Only the props that differ from Toaster's defaults (top-right, #1b1b1b, sound on, volume 1), plus expand.
-function toasterCode({ position, fill, sound, volume }) {
+// Only the props that differ from Toaster's defaults (top-right, #1b1b1b, sound on, volume 1, haptics off), plus expand.
+function toasterCode({ position, fill, sound, volume, haptics }) {
   const props = ['expand="hover"'];
   if (position !== "top-right") props.push(`position="${position}"`);
   if (fill !== "#1b1b1b") props.push(`fill="${fill}"`);
+  if (haptics) props.push("haptics");
   if (!sound) props.push("sound={false}");
   else if (volume !== 1) props.push(`volume={${volume}}`);
   return `<Toaster${props.map(prop => " " + prop).join("")} />`;
@@ -124,6 +126,7 @@ function Playground() {
   const [position, setPosition] = useState("top-center"); // Clear of the nav and the controls.
   const [fill, setFill] = useState("#1b1b1b");
   const [sound, setSound] = useState(true);
+  const [haptics, setHaptics] = useState(true);
   const [volume, setVolume] = useState(0.6);
   const [detail, setDetail] = useState(true);
   const [active, setActive] = useState(null);
@@ -131,7 +134,7 @@ function Playground() {
   useEffect(() => {
     // A quiet hello: browsers block audio before the first interaction anyway.
     const timer = setTimeout(() => {
-      tastie.info({ title: "Welcome to Tastie", message: "Hover a toast to read the details. Fire one from the panel to hear its sound.", sound: false });
+      tastie.info({ title: "Welcome to Tastie", message: "Hover a toast to read the details. Fire one twice to see it count.", sound: false, haptics: false });
     }, 900);
     return () => clearTimeout(timer);
   }, []);
@@ -142,12 +145,20 @@ function Playground() {
   };
 
   const demo = demos.find(d => d.id === active);
-  const snippet = `${toasterCode({ position, fill, sound, volume })}\n\n${demo ? demo.code(detail) : "// Fire a toast to see its code"}`;
+  const snippet = `${toasterCode({ position, fill, sound, volume, haptics })}\n\n${demo ? demo.code(detail) : "// Fire a toast to see its code"}`;
   const at = positions.indexOf(position);
+  // The Toaster renders into <body>, so no ancestor (a sticky rail, an animated panel) can trap its fixed layer.
+  // A page can show the snippet elsewhere (ios.html puts it on its Install page) by providing #snippet-slot.
+  const slot = document.getElementById("snippet-slot");
+  const code = html`
+    <div class="code snippet reveal">
+      <div class="code-bar"><span>Code for this toast</span>${copyButton}</div>
+      <pre><code key=${snippet}>${highlight(snippet)}</code></pre>
+    </div>`;
 
   return html`
     <${Fragment}>
-      <${Toaster} position=${position} fill=${fill} sound=${sound} volume=${volume} expand="hover" />
+      ${createPortal(html`<${Toaster} position=${position} fill=${fill} sound=${sound} volume=${volume} haptics=${haptics} expand="hover" />`, document.body)}
           <aside class="inspector reveal" aria-label="Playground controls">
             <div class="group">
               <h3>Fire a toast</h3>
@@ -194,13 +205,14 @@ function Playground() {
                   onChange=${e => setVolume(Number(e.target.value))} style=${{ "--v": volume }} />
                 <output>${Math.round(volume * 100)}</output>
               </label>
+              <label class="switch-row">
+                <span>Haptics</span>
+                <input type="checkbox" role="switch" checked=${haptics} onChange=${e => setHaptics(e.target.checked)} />
+              </label>
             </div>
           </aside>
 
-          <div class="code snippet reveal">
-            <div class="code-bar"><span>Code for this toast</span>${copyButton}</div>
-            <pre><code key=${snippet}>${highlight(snippet)}</code></pre>
-          </div>
+          ${slot ? createPortal(code, slot) : code}
     <//>`;
 }
 

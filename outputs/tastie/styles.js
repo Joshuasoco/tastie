@@ -52,6 +52,21 @@ export const styles = `.tastie-toast {
 }
 .tastie-signal { position: relative; display: grid; place-items: center; border-radius: 50%; width: 23px; height: 23px; flex: none; color: white; background: var(--signal, #696969); }
 .tastie-signal svg { width: 13px; height: 13px; }
+.tastie-signal .tastie-countdown { position: absolute; inset: -3.5px; width: calc(100% + 7px); height: calc(100% + 7px); rotate: -90deg; overflow: visible; pointer-events: none; }
+/* The ring sits 3.5px outside the icon; the same margin keeps the pill edge and the title clear of it. */
+.tastie-signal:has(.tastie-countdown) { margin-inline: 3.5px; }
+/* A faint full track, and the time left drawn over it, so the ring reads as a timer and never as a broken border. */
+.tastie-countdown circle { fill: none; stroke: var(--toast-ink, white); stroke-width: 1.5; }
+.tastie-countdown .tastie-track { opacity: .14; }
+.tastie-countdown .tastie-time { opacity: .7; stroke-linecap: round; stroke-dasharray: 1; animation: tastie-countdown var(--tastie-duration) linear forwards; }
+.tastie-toast[data-paused] .tastie-countdown .tastie-time { animation-play-state: paused; }
+@keyframes tastie-countdown { to { stroke-dashoffset: 1; } }
+.tastie-count {
+  flex: none; font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1;
+  padding: 4px 6px; border-radius: 99px; background: color-mix(in srgb, currentColor 16%, transparent);
+  animation: tastie-count 420ms var(--spring) both;
+}
+@keyframes tastie-count { from { opacity: 0; scale: .4; } }
 .tastie-signal::before, .tastie-signal::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
 .tastie-signal::before { inset: -3px; border: 1.5px solid transparent; border-top-color: var(--toast-ink, white); opacity: 0; }
 .tastie-signal::after { inset: 0; background: var(--signal, #696969); opacity: 0; z-index: -1; }
@@ -120,7 +135,9 @@ export const styles = `.tastie-toast {
 .tastie-percent { flex: none; min-width: 5ch; text-align: end; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; opacity: .72; }
 
 .tastie-viewport { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
-.tastie-toast { pointer-events: auto; font: 14px system-ui, sans-serif; text-align: start; }
+/* Only the visible shapes take the pointer, so the empty part of the toast's box never blocks the page under it. */
+.tastie-toast { pointer-events: none; font: 14px system-ui, sans-serif; text-align: start; }
+.tastie-pill, .tastie-toast-body { pointer-events: auto; }
 .tastie-toast, .tastie-toast * { box-sizing: border-box; }
 .tastie-toast button { cursor: pointer; font-family: inherit; }
 .tastie-toast-copy p { margin: 0; }
@@ -130,4 +147,6 @@ export const styles = `.tastie-toast {
   .tastie-toast, .tastie-toast *, .tastie-toast *::before, .tastie-toast *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
   .tastie-progress:not([role="progressbar"]) { display: none; }
   .tastie-progress::after { transition: none; }
+  /* The ring is a slow, linear drain, not movement: it keeps its real duration. */
+  .tastie-toast .tastie-countdown .tastie-time { animation-duration: var(--tastie-duration) !important; }
 }`;
