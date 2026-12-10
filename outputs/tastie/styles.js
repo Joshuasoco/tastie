@@ -127,10 +127,13 @@ export const styles = `.tastie-toast {
 @keyframes tastie-shake { 14% { translate: -6px; } 30% { translate: 5px; } 46% { translate: -3.5px; } 62% { translate: 2px; } 78% { translate: -1px; } }
 @keyframes tastie-leave { to { opacity: 0; transform: translateY(var(--offset)) scale(.94); } }
 .tastie-toast.tastie-is-leaving.tastie-is-quick { animation-duration: 150ms; }
-.tastie-progress { position: absolute; inset: auto 13px 2px; overflow: hidden; height: 2px; border-radius: 2px; background: color-mix(in srgb, currentColor 12%, transparent); }
-.tastie-progress::after { content: ""; display: block; width: 100%; height: 100%; transform-origin: left; background: currentColor; opacity: .68; animation: tastie-progress 1.35s cubic-bezier(.4, 0, .2, 1) both; }
-@keyframes tastie-progress { from { transform: scaleX(0); } }
-.tastie-progress[role="progressbar"]::after { animation: none; transform: scaleX(var(--tastie-progress)); transition: transform 200ms linear; }
+/* Progress on the border (the path comes from outline() in index.js). Above the pill, inside the goo filter. */
+.tastie-progress { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; overflow: visible; pointer-events: none; }
+.tastie-progress path { fill: none; stroke: var(--toast-ink, white); stroke-width: 1.5; stroke-linecap: round; }
+.tastie-progress .tastie-track { opacity: .14; }
+.tastie-progress .tastie-run { opacity: .85; stroke-dasharray: .2 .8; animation: tastie-lap 1.4s linear infinite; }
+.tastie-progress[role="progressbar"] .tastie-run { animation: none; transition: stroke-dasharray 240ms linear; }
+@keyframes tastie-lap { to { stroke-dashoffset: -1; } }
 /* Fixed width so percentage ticks never resize (and re-morph) the pill. */
 .tastie-percent { flex: none; min-width: 5ch; text-align: end; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; opacity: .72; }
 
@@ -146,7 +149,7 @@ export const styles = `.tastie-toast {
 @media (prefers-reduced-motion: reduce) {
   .tastie-toast, .tastie-toast *, .tastie-toast *::before, .tastie-toast *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
   .tastie-progress:not([role="progressbar"]) { display: none; }
-  .tastie-progress::after { transition: none; }
+  .tastie-progress .tastie-run { transition: none; }
   /* The ring is a slow, linear drain, not movement: it keeps its real duration. */
   .tastie-toast .tastie-countdown .tastie-time { animation-duration: var(--tastie-duration) !important; }
 }`;
