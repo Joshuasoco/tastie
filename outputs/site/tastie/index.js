@@ -106,6 +106,32 @@ function inkFor(fill) {
   return .2126 * r + .7152 * g + .0722 * b > .179 ? "#000" : "#fff";
 }
 
+// The toast's outline as an SVG path: the pill alone, or the pill melted into the message beneath it. Drawn 2.75px in,
+// the middle of a 1.5px stroke laid 2px inside the edge, where the goo filter keeps it. Bottom positions are drawn
+// upside down and flipped back, so one walk covers all six positions.
+function outline(p, b, flip, height, join) {
+  const d = 2.75;
+  const X = x => +x.toFixed(2), Y = y => +(flip ? height - y : y).toFixed(2);
+  const L = (x, y) => `L${X(x)} ${Y(y)}`;
+  const A = (r, x, y, sweep) => `A${X(r)} ${X(r)} 0 0 ${flip ? 1 - sweep : sweep} ${X(x)} ${Y(y)}`;
+  if (flip) { p = { ...p, y: height - p.y - p.h }; if (b) b = { ...b, y: height - b.y - b.h }; }
+  const pl = p.x + d, pr = p.x + p.w - d, pt = p.y + d, mid = (pl + pr) / 2;
+  if (!b) {
+    const r = p.h / 2 - d, pb = p.y + p.h - d;
+    return [`M${X(mid)} ${Y(pt)}`, L(pr - r, pt), A(r, pr, pt + r, 1), A(r, pr - r, pb, 1), L(pl + r, pb), A(r, pl, pt + r, 1), A(r, pl + r, pt, 1), "Z"].join("");
+  }
+  const bl = b.x + d, br = b.x + b.w - d, bt = b.y + d, bb = b.y + b.h - d, rp = 18 - d, rb = 17 - d;
+  const side = (room) => { const k = Math.min(1, Math.max(0, room) / (join + d + rb)); return [(join + d) * k, rb * k]; };
+  const path = [`M${X(mid)} ${Y(pt)}`, L(pr - rp, pt), A(rp, pr, pt + rp, 1)];
+  if (br - pr < 1) path.push(L(br, bb - rb));
+  else { const [j, r] = side(br - pr); path.push(L(pr, bt - j), A(j, pr + j, bt, 0), L(br - r, bt), A(r, br, bt + r, 1), L(br, bb - rb)); }
+  path.push(A(rb, br - rb, bb, 1), L(bl + rb, bb), A(rb, bl, bb - rb, 1));
+  if (pl - bl < 1) path.push(L(bl, pt + rp));
+  else { const [j, r] = side(pl - bl); path.push(L(bl, bt + r), A(r, bl + r, bt, 1), L(pl - j, bt), A(j, pl, bt - j, 0), L(pl, pt + rp)); }
+  path.push(A(rp, pl + rp, pt, 1), "Z");
+  return path.join("");
+}
+
 export function Toaster({ position = "top-right", sound = true, volume = 1, duration = 6000, fill = "#1b1b1b", expand = "always", haptics = false } = {}) {
   const audio = useRef(null);
   const soundOn = useRef(sound);
@@ -119,6 +145,8 @@ export function Toaster({ position = "top-right", sound = true, volume = 1, dura
   const [focused, setFocused] = useState(false);
   const [leaving, setLeaving] = useState(null);
   const pill = useRef(null);
+  const body = useRef(null);
+  const [edge, setEdge] = useState("");
   const pillSize = useRef(null);
   const wasOpen = useRef(true);
 
@@ -249,6 +277,23 @@ export function Toaster({ position = "top-right", sound = true, volume = 1, dura
   // open, so a button is never hidden. A leaving toast keeps the state it had.
   if (notice) wasOpen.current = (notice.expand ?? expand) !== "hover" || Boolean(action) || hovered || focused || !peeked || !matchMedia("(hover: hover)").matches;
   const open = wasOpen.current;
+  // Loading toasts run their progress along the outline, so it is measured whenever the pill or the message resizes.
+  const loading = shown?.kind === "loading";
+  useClientLayoutEffect(() => {
+    const box = toast.current;
+    if (!loading || !box) return setEdge("");
+    const rect = el => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
+    const draw = () => {
+      if (!pill.current) return;
+      const message = body.current && !body.current.hidden ? rect(body.current) : null;
+      const join = parseFloat(getComputedStyle(box).getPropertyValue("--join")) || 14;
+      setEdge(outline(rect(pill.current), message, box.dataset.position.startsWith("bottom"), box.offsetHeight, join));
+    };
+    draw();
+    const watch = new ResizeObserver(draw);
+    for (const el of [box, pill.current, body.current]) if (el) watch.observe(el);
+    return () => watch.disconnect();
+  }, [loading, shown?.id, open, shown?.position, position]);
   return h(Fragment, null,
     h("style", null, styles),
     h("span", { className: "tastie-status", role: "status", "aria-atomic": true }, announcement),
@@ -280,12 +325,15 @@ export function Toaster({ position = "top-right", sound = true, volume = 1, dura
         h("strong", null, shown.title),
         shown.count > 1 && h("span", { className: "tastie-count", key: shown.count, "aria-hidden": true }, "×" + shown.count),
         measured && h("span", { className: "tastie-percent", "aria-hidden": true }, shown.progress + "%"),
-        shown.kind === "loading" && h("div", measured ? {
-          className: "tastie-progress", role: "progressbar", "aria-label": shown.title,
-          "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": shown.progress, style: { "--tastie-progress": shown.progress / 100 },
-        } : { className: "tastie-progress", "aria-hidden": true }),
         h("button", { className: "tastie-dismiss", type: "button", "aria-label": "Dismiss toast", onClick: () => dismiss(shown.id) }, icon("close"))),
-      (shown.message || action) && h("div", { className: "tastie-toast-body", hidden: !open },
+      // Progress on the border: a comet laps the outline while waiting; a measured upload fills it clockwise from the top.
+      loading && edge && h("svg", measured ? {
+        className: "tastie-progress", role: "progressbar", "aria-label": shown.title,
+        "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": shown.progress,
+      } : { className: "tastie-progress", "aria-hidden": true },
+        measured && h("path", { className: "tastie-track", d: edge, pathLength: 1 }),
+        h("path", { className: "tastie-run", d: edge, pathLength: 1, style: measured ? { strokeDasharray: `${shown.progress / 100} 1` } : undefined })),
+      (shown.message || action) && h("div", { className: "tastie-toast-body", ref: body, hidden: !open },
         h("div", { className: "tastie-toast-copy" },
           shown.message && h("p", null, shown.message),
           action && h("button", { className: "tastie-toast-action", type: "button", onClick: action.onClick }, action.label))))));
