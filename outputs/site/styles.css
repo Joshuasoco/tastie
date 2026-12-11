@@ -324,7 +324,7 @@ h1.reveal { animation-delay: .05s; }
 
 /* Sideways pages, wide screens only: scrolling down slides the rail, one screen of scroll per page. */
 .snap { display: none; }
-@media (min-width: 861px) and (min-height: 640px) {
+@media (min-width: 861px) {
   html { scroll-snap-type: y proximity; }
   .rail-wrap { position: relative; height: calc(var(--pages) * 100vh); }
   .snap { display: block; position: absolute; left: 0; top: calc(var(--i) * 100vh); width: 1px; height: 100vh; scroll-snap-align: start; }
