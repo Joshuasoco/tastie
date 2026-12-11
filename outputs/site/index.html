@@ -121,7 +121,7 @@
   const wrap = document.querySelector(".rail-wrap");
   const rail = wrap.querySelector(".rail");
   const pages = [...rail.children];
-  const sideways = matchMedia("(min-width: 861px) and (min-height: 640px)");
+  const sideways = matchMedia("(min-width: 861px)");
   const span = () => wrap.offsetHeight - innerHeight;
   const slide = () => rail.scrollWidth - rail.clientWidth;
   let placed = 0; // The scrollLeft sync() last set, so the rail's own scroll event can tell it apart.
