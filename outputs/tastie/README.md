@@ -7,10 +7,10 @@ Animated React notifications by Joshua Co. Mount one Toaster at the root of a Re
 For this local release, download the tarball and run the following command from your app.
 
 ```sh
-npm install ./tastie-0.3.0.tgz
+npm install ./tastie-0.3.1.tgz
 ```
 
-After version 0.3.0 is on the npm registry, you can run `npm install tastie@^0.3.0` instead. Version 0.1.0 on the registry predates upload progress and volume; 0.3.0 adds hover expansion, the countdown ring, repeat counts and haptics.
+After version 0.3.1 is on the npm registry, you can run `npm install tastie@^0.3.1` instead. Version 0.1.0 on the registry predates upload progress and volume; 0.3.0 adds hover expansion, the countdown ring, repeat counts and haptics; 0.3.1 makes the toast larger and easier to read.
 
 ## Use
 

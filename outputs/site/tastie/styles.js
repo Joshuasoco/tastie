@@ -5,7 +5,7 @@ export const styles = `.tastie-toast {
   --shadow: drop-shadow(0 1px 1px rgb(0 0 0 / .1)) drop-shadow(0 10px 22px rgb(0 0 0 / .17));
   --reveal-from: inset(0 0 100% 0 round 0 0 17px 17px); --reveal-to: inset(0 0 0 0 round 0 0 17px 17px);
   position: absolute; z-index: 1; inset: var(--edge) var(--edge) auto auto;
-  width: min(318px, calc(100% - 2 * var(--edge))); display: flex; flex-direction: column; align-items: end;
+  width: min(352px, calc(100% - 2 * var(--edge))); display: flex; flex-direction: column; align-items: end;
   color: var(--toast-ink, white); filter: var(--shadow); filter: url(#tastie-goo) var(--shadow); transform-origin: var(--origin);
   touch-action: pan-y;
 }
@@ -30,8 +30,8 @@ export const styles = `.tastie-toast {
 .tastie-toast:is([data-phase="success"], [data-phase="restored"]) { --signal: #268157; }
 .tastie-pill, .tastie-toast-body { background: var(--toast-fill, #1b1b1b); }
 .tastie-pill {
-  position: relative; z-index: 1; display: flex; align-items: center; gap: 8px;
-  max-width: 100%; min-height: 39px; padding: 6px 7px 6px 8px; border-radius: 999px;
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 10px;
+  max-width: 100%; min-height: 44px; padding: 8px 8px 8px 9px; border-radius: 999px;
   transform-origin: var(--origin);
 }
 .tastie-toast:has(.tastie-toast-body:not([hidden])) .tastie-pill { border-radius: var(--radius); max-width: calc(100% - 2 * var(--join)); }
@@ -44,13 +44,13 @@ export const styles = `.tastie-toast {
 .tastie-toast[data-position^="bottom"] .tastie-pill::before, .tastie-toast[data-position^="bottom"] .tastie-pill::after { bottom: auto; top: 0; }
 .tastie-toast[data-position$="right"] .tastie-pill::before, .tastie-toast[data-position$="center"] .tastie-pill::before { display: block; right: 100%; }
 .tastie-toast[data-position$="left"] .tastie-pill::after, .tastie-toast[data-position$="center"] .tastie-pill::after { display: block; left: 100%; transform: scaleX(-1); }
-.tastie-pill strong { font-size: 12px; font-weight: 630; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.tastie-pill strong { font-size: 15px; font-weight: 600; letter-spacing: -.024em; padding-right: 2px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .tastie-toast:is([data-phase="loading"], [data-phase="retrying"]) .tastie-pill strong {
   color: transparent; -webkit-background-clip: text; background-clip: text;
   background-image: linear-gradient(100deg, color-mix(in srgb, var(--toast-ink, white) 50%, transparent) 38%, var(--toast-ink, white) 50%, color-mix(in srgb, var(--toast-ink, white) 50%, transparent) 62%);
   background-size: 250% 100%;
 }
-.tastie-signal { position: relative; display: grid; place-items: center; border-radius: 50%; width: 23px; height: 23px; flex: none; color: white; background: var(--signal, #696969); }
+.tastie-signal { position: relative; display: grid; place-items: center; border-radius: 50%; width: 26px; height: 26px; flex: none; color: white; background: var(--signal, #696969); }
 .tastie-signal svg { width: 13px; height: 13px; }
 .tastie-signal .tastie-countdown { position: absolute; inset: -3.5px; width: calc(100% + 7px); height: calc(100% + 7px); rotate: -90deg; overflow: visible; pointer-events: none; }
 /* The ring sits 3.5px outside the icon; the same margin keeps the pill edge and the title clear of it. */
@@ -78,7 +78,7 @@ export const styles = `.tastie-toast {
 .tastie-toast[data-position="top-right"] .tastie-toast-body { border-top-right-radius: 0; }
 .tastie-toast[data-position="bottom-left"] .tastie-toast-body { border-bottom-left-radius: 0; }
 .tastie-toast[data-position="bottom-right"] .tastie-toast-body { border-bottom-right-radius: 0; }
-.tastie-toast-copy { font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; padding: 11px 13px 13px; }
+.tastie-toast-copy { font-size: 14.5px; line-height: 1.4; overflow-wrap: anywhere; padding: 13px 18px 15px; }
 /* The message lines up with the pill: left, centre or right, like the toast's position. */
 .tastie-toast[data-position$="center"] .tastie-toast-copy { text-align: center; }
 .tastie-toast[data-position$="right"] .tastie-toast-copy { text-align: end; }
