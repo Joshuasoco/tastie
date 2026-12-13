@@ -322,6 +322,40 @@ h1.reveal { animation-delay: .05s; }
   display: flex; justify-content: space-between; font-size: 14px; color: var(--label-2);
 }
 
+/* Docs: a glass sidebar of grouped topics, one topic open at a time. */
+.nav nav a[aria-current="page"] { color: var(--label); background: rgb(255 255 255 / .55); }
+.docs { display: grid; grid-template-columns: 220px minmax(0, 780px); justify-content: center; gap: 56px; padding: 112px 24px 96px; min-height: 100svh; }
+.docs-side { position: sticky; top: 92px; align-self: start; display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 26px; }
+.docs-group { margin: 14px 12px 6px; font: 600 11.5px/1 var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--label-2); }
+.docs-group:first-child { margin-top: 8px; }
+.docs-side a { padding: 9px 12px; border-radius: 14px; font-size: 15px; font-weight: 500; color: var(--label-2); transition: background-color .2s ease, color .2s ease; }
+.docs-side a[aria-current] { color: var(--label); background: rgb(255 255 255 / .75); box-shadow: inset 0 0 0 .5px rgb(60 60 67 / .12), 0 1px 3px rgb(40 30 20 / .08); }
+.doc-page { display: none; scroll-margin-top: 100vh; animation: swap .25s var(--ease-out); }
+.doc-page:target, .docs-body:not(:has(.doc-page:target)) .doc-page:first-child { display: block; }
+.docs-body h1 { margin: 0 0 14px; font: 700 clamp(38px, 5vw, 52px)/1.04 var(--sans); letter-spacing: -.045em; }
+.docs-body h2 { margin: 52px 0 16px; font: 650 24px/1.2 var(--sans); letter-spacing: -.03em; }
+.docs-body p { margin: 0 0 16px; color: var(--label-2); }
+.docs-body .docs-lede { margin-bottom: 24px; font-size: 18px; }
+.docs-body p a:not(.download), .docs-table a { color: var(--tint-text); font-weight: 500; }
+.docs-body .download { display: inline-flex; }
+.docs-body :not(pre) > code { font: 500 .88em var(--mono); padding: 2px 6px; border-radius: 7px; background: rgb(120 120 128 / .14); color: var(--label); }
+.docs-body .code { margin: 0 0 16px; border-radius: 20px; }
+.docs-body .code pre { padding: 18px 22px; }
+.docs-table { overflow-x: auto; margin: 0 0 16px; border-radius: 20px; background: rgb(255 255 255 / .62); box-shadow: inset 0 0 0 .5px var(--sep), var(--glass-lift); }
+.docs-table table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.docs-table th, .docs-table td { padding: 14px 18px; text-align: left; vertical-align: top; border-bottom: .5px solid var(--sep); color: var(--label-2); }
+.docs-table th { font: 600 11.5px/1.2 var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--label-2); background: rgb(255 255 255 / .45); }
+.docs-table tr:last-child td { border-bottom: 0; }
+.docs-table td:first-child { color: var(--label); }
+.docs-table td:first-child code { white-space: nowrap; background: none; padding: 0; }
+@media (hover: hover) and (pointer: fine) { .docs-side a:not([aria-current]):hover { background: rgb(255 255 255 / .45); color: var(--label); } }
+@media (max-width: 960px) {
+  .docs { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 92px; }
+  .docs-side { position: static; flex-direction: row; flex-wrap: wrap; border-radius: 22px; }
+  .docs-group { display: none; }
+}
+@media (max-width: 600px) { .docs { padding-inline: 16px; } }
+
 /* Sideways pages, wide screens only: scrolling down slides the rail, one screen of scroll per page. */
 .snap { display: none; }
 @media (min-width: 861px) {
