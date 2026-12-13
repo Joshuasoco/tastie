@@ -81,7 +81,7 @@ export default function App() {
 }</code></pre></div>
 
       <h2>Fire a toast</h2>
-      <p>Each type has its own icon, color and sound.</p>
+      <p>Each type has its own icon, color and sound. Add a <code>message</code> for the details under the title.</p>
       <div class="demo-box">
         <div class="demo-tabs" role="tablist"><button type="button" role="tab" aria-selected="true">Preview</button><button type="button" role="tab" aria-selected="false">Code</button></div>
         <div class="demo-stage" role="tabpanel">
@@ -90,10 +90,22 @@ export default function App() {
           <button type="button" class="demo" data-run="warning"><i style="background:#a8620a"></i>Warning</button>
           <button type="button" class="demo" data-run="info"><i style="background:#3563c9"></i>Info</button>
         </div>
-        <div class="code" role="tabpanel" hidden><pre><code>tastie.success("Changes saved");
-tastie.error("Payment declined");
-tastie.warning("Storage almost full");
-tastie.info("3 new comments");</code></pre></div>
+        <div class="code" role="tabpanel" hidden><pre><code>tastie.success({
+  title: "Changes saved",
+  message: "Version 12 of Q4 Launch is now visible to everyone on the project. Earlier versions stay in history.",
+});
+tastie.error({
+  title: "Payment declined",
+  message: "Your bank declined the $48.00 charge. Check the card details or choose another payment method.",
+});
+tastie.warning({
+  title: "Storage almost full",
+  message: "You've used 9.6 of 10 GB. New uploads pause at the limit, so clear old files or upgrade your plan.",
+});
+tastie.info({
+  title: "3 new comments",
+  message: "Maya left feedback on hero-v4.fig, and Sam and Priya replied. Open the file to read the thread.",
+});</code></pre></div>
       </div>
 
       <h2>Action toast</h2>
@@ -105,11 +117,16 @@ tastie.info("3 new comments");</code></pre></div>
         </div>
         <div class="code" role="tabpanel" hidden><pre><code>tastie.info({
   title: "File moved to Trash",
+  message: "press-kit.zip stays in Trash for 30 days before it is deleted for good.",
   cue: "delete",
   duration: null,
   action: {
     label: "Undo",
-    onClick: () =&gt; tastie.success({ title: "File restored", cue: "restored" }),
+    onClick: () =&gt; tastie.success({
+      title: "File restored",
+      message: "press-kit.zip is back in Assets, right where you left it.",
+      cue: "restored",
+    }),
   },
 });</code></pre></div>
       </div>
@@ -122,8 +139,8 @@ tastie.info("3 new comments");</code></pre></div>
           <button type="button" class="demo" data-run="promise"><i style="background:#8a8a8a"></i>Try it</button>
         </div>
         <div class="code" role="tabpanel" hidden><pre><code>tastie.promise(publish(), {
-  loading: "Publishing site",
-  success: site =&gt; ({ title: "Site is live", message: `Deployed to ${site.url}` }),
+  loading: { title: "Publishing site", message: "Building 24 pages and pushing them to the edge network." },
+  success: site =&gt; ({ title: "Site is live", message: `Deployed to ${site.url} in 1.8s.` }),
   error: "Publish failed",
 });</code></pre></div>
       </div>
@@ -334,17 +351,17 @@ request.send(file);</code></pre></div>
 
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const runs = {
-    success: () => tastie.success("Changes saved"),
-    error: () => tastie.error("Payment declined"),
-    warning: () => tastie.warning("Storage almost full"),
-    info: () => tastie.info("3 new comments"),
+    success: () => tastie.success({ title: "Changes saved", message: "Version 12 of Q4 Launch is now visible to everyone on the project. Earlier versions stay in history." }),
+    error: () => tastie.error({ title: "Payment declined", message: "Your bank declined the $48.00 charge. Check the card details or choose another payment method." }),
+    warning: () => tastie.warning({ title: "Storage almost full", message: "You've used 9.6 of 10 GB. New uploads pause at the limit, so clear old files or upgrade your plan." }),
+    info: () => tastie.info({ title: "3 new comments", message: "Maya left feedback on hero-v4.fig, and Sam and Priya replied. Open the file to read the thread." }),
     action: () => tastie.info({
-      title: "File moved to Trash", cue: "delete", duration: null,
-      action: { label: "Undo", onClick: () => tastie.success({ title: "File restored", cue: "restored" }) },
+      title: "File moved to Trash", message: "press-kit.zip stays in Trash for 30 days before it is deleted for good.", cue: "delete", duration: null,
+      action: { label: "Undo", onClick: () => tastie.success({ title: "File restored", message: "press-kit.zip is back in Assets, right where you left it.", cue: "restored" }) },
     }),
     promise: () => tastie.promise(wait(1800).then(() => ({ url: "acme.site" })), {
-      loading: "Publishing site",
-      success: site => ({ title: "Site is live", message: `Deployed to ${site.url}` }),
+      loading: { title: "Publishing site", message: "Building 24 pages and pushing them to the edge network." },
+      success: site => ({ title: "Site is live", message: `Deployed to ${site.url} in 1.8s.` }),
       error: "Publish failed",
     }),
   };
@@ -359,7 +376,7 @@ request.send(file);</code></pre></div>
       spot.parentElement.querySelectorAll(".demo").forEach(b => b.classList.toggle("is-active", b === spot));
       document.getElementById("position-code").innerHTML = `<span class="f">&lt;Toaster</span> position=<span class="s">"${position}"</span> /&gt;`;
       mount(position);
-      tastie.info("Toast at " + position.replace("-", " "));
+      tastie.info({ title: "Toast at " + position.replace("-", " "), message: `Set position="${position}" on the Toaster to put every toast here.` });
     }
 
     const tab = event.target.closest('[role="tab"]');
