@@ -6,25 +6,34 @@
 <title>Docs — Tastie</title>
 <meta name="description" content="How to install and use Tastie, animated React toast notifications with synthesized sound.">
 <meta name="theme-color" content="#f6efe9">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react-dom": "https://esm.sh/react-dom@18.3.1?deps=react@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1"
+  }
+}
+</script>
+<link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <div class="wallpaper" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
 <header class="nav glass">
-  <a class="brand" href="index.html" aria-label="Tastie home">
-    <img class="brand-mark" src="logo.png" alt="" width="37" height="24">tastie
+  <a class="brand" href="/" aria-label="Tastie home">
+    <img class="brand-mark" src="/logo.png" alt="" width="37" height="24">tastie
   </a>
   <nav aria-label="Site">
-    <a href="index.html#try">Playground</a>
-    <a href="index.html#sounds">Sounds</a>
-    <a href="index.html#install">Install</a>
-    <a href="docs.html" aria-current="page">Docs</a>
+    <a href="/#try">Playground</a>
+    <a href="/#sounds">Sounds</a>
+    <a href="/#install">Install</a>
+    <a href="/docs" aria-current="page">Docs</a>
   </nav>
   <span class="version">v0.3.0</span>
 </header>
@@ -54,7 +63,7 @@
       <p>For this local release, download the tarball and install it from your app folder.</p>
       <div class="code"><pre><code>npm install ./tastie-0.3.0.tgz</code></pre></div>
       <p>After 0.3.0 is on the npm registry, run <code>npm install tastie@^0.3.0</code> instead. Version 0.1.0 on the registry predates upload progress and volume; 0.3.0 adds hover expansion, the countdown ring, repeat counts and haptics.</p>
-      <p><a class="download" href="tastie-0.3.0.tgz" download>Download v0.3.0</a></p>
+      <p><a class="download" href="/tastie-0.3.0.tgz" download>Download v0.3.0</a></p>
 
       <h2>Add the Toaster</h2>
       <p>Render one <code>Toaster</code> at the root of a React 18+ app. In the Next.js App Router, put it in a client component.</p>
@@ -70,6 +79,71 @@ export default function App() {
     &lt;/&gt;
   );
 }</code></pre></div>
+
+      <h2>Fire a toast</h2>
+      <p>Each type has its own icon, color and sound.</p>
+      <div class="demo-box">
+        <div class="demo-tabs" role="tablist"><button type="button" role="tab" aria-selected="true">Preview</button><button type="button" role="tab" aria-selected="false">Code</button></div>
+        <div class="demo-stage" role="tabpanel">
+          <button type="button" class="demo" data-run="success"><i style="background:#268157"></i>Success</button>
+          <button type="button" class="demo" data-run="error"><i style="background:#be354a"></i>Error</button>
+          <button type="button" class="demo" data-run="warning"><i style="background:#a8620a"></i>Warning</button>
+          <button type="button" class="demo" data-run="info"><i style="background:#3563c9"></i>Info</button>
+        </div>
+        <div class="code" role="tabpanel" hidden><pre><code>tastie.success("Changes saved");
+tastie.error("Payment declined");
+tastie.warning("Storage almost full");
+tastie.info("3 new comments");</code></pre></div>
+      </div>
+
+      <h2>Action toast</h2>
+      <p>A toast can carry a button, such as Undo.</p>
+      <div class="demo-box">
+        <div class="demo-tabs" role="tablist"><button type="button" role="tab" aria-selected="true">Preview</button><button type="button" role="tab" aria-selected="false">Code</button></div>
+        <div class="demo-stage" role="tabpanel">
+          <button type="button" class="demo" data-run="action"><i style="background:#8a8a8a"></i>Try it</button>
+        </div>
+        <div class="code" role="tabpanel" hidden><pre><code>tastie.info({
+  title: "File moved to Trash",
+  cue: "delete",
+  duration: null,
+  action: {
+    label: "Undo",
+    onClick: () =&gt; tastie.success({ title: "File restored", cue: "restored" }),
+  },
+});</code></pre></div>
+      </div>
+
+      <h2>Promise toast</h2>
+      <p>Loading, success and error from a single promise.</p>
+      <div class="demo-box">
+        <div class="demo-tabs" role="tablist"><button type="button" role="tab" aria-selected="true">Preview</button><button type="button" role="tab" aria-selected="false">Code</button></div>
+        <div class="demo-stage" role="tabpanel">
+          <button type="button" class="demo" data-run="promise"><i style="background:#8a8a8a"></i>Try it</button>
+        </div>
+        <div class="code" role="tabpanel" hidden><pre><code>tastie.promise(publish(), {
+  loading: "Publishing site",
+  success: site =&gt; ({ title: "Site is live", message: `Deployed to ${site.url}` }),
+  error: "Publish failed",
+});</code></pre></div>
+      </div>
+      <p><code>tastie.promise</code> returns the task's result, so you can keep chaining. More in <a href="#promises">Promises</a>.</p>
+
+      <h2>Positions</h2>
+      <p>Set <code>position</code> on the Toaster. Pick one to move the toasts on this page.</p>
+      <div class="demo-box">
+        <div class="demo-tabs" role="tablist"><button type="button" role="tab" aria-selected="true">Preview</button><button type="button" role="tab" aria-selected="false">Code</button></div>
+        <div class="demo-stage" role="tabpanel">
+          <button type="button" class="demo" data-position="top-left">top-left</button>
+          <button type="button" class="demo" data-position="top-center">top-center</button>
+          <button type="button" class="demo is-active" data-position="top-right">top-right</button>
+          <button type="button" class="demo" data-position="bottom-left">bottom-left</button>
+          <button type="button" class="demo" data-position="bottom-center">bottom-center</button>
+          <button type="button" class="demo" data-position="bottom-right">bottom-right</button>
+        </div>
+        <div class="code" role="tabpanel" hidden><pre><code id="position-code">&lt;Toaster position="top-right" /&gt;</code></pre></div>
+      </div>
+
       <p>Next: the <a href="#tastie">tastie</a> methods and the <a href="#toaster">Toaster</a> props.</p>
     </section>
 
@@ -202,7 +276,7 @@ request.send(file);</code></pre></div>
           </tbody>
         </table>
       </div>
-      <p>A toast with an action always shows its message. Hear every cue on the <a href="index.html#sounds">home page</a>.</p>
+      <p>A toast with an action always shows its message. Hear every cue on the <a href="/#sounds">home page</a>.</p>
     </section>
 
     <section id="behavior" class="doc-page">
@@ -247,6 +321,54 @@ request.send(file);</code></pre></div>
     code.innerHTML = code.textContent.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])
       .replace(tokens, (m, c, s, k) => `<span class="${c ? "c" : s ? "s" : k ? "k" : "f"}">${m}</span>`);
   }
+</script>
+<script type="module">
+  // One Toaster for the page, the demo buttons, and the Preview/Code tabs.
+  import { createElement } from "react";
+  import { createRoot } from "react-dom/client";
+  import { tastie, Toaster } from "/tastie/index.js";
+
+  const root = createRoot(document.body.appendChild(document.createElement("div")));
+  const mount = position => root.render(createElement(Toaster, { position }));
+  mount("top-right");
+
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const runs = {
+    success: () => tastie.success("Changes saved"),
+    error: () => tastie.error("Payment declined"),
+    warning: () => tastie.warning("Storage almost full"),
+    info: () => tastie.info("3 new comments"),
+    action: () => tastie.info({
+      title: "File moved to Trash", cue: "delete", duration: null,
+      action: { label: "Undo", onClick: () => tastie.success({ title: "File restored", cue: "restored" }) },
+    }),
+    promise: () => tastie.promise(wait(1800).then(() => ({ url: "acme.site" })), {
+      loading: "Publishing site",
+      success: site => ({ title: "Site is live", message: `Deployed to ${site.url}` }),
+      error: "Publish failed",
+    }),
+  };
+
+  document.addEventListener("click", event => {
+    const run = event.target.closest("[data-run]");
+    if (run) runs[run.dataset.run]();
+
+    const spot = event.target.closest("[data-position]");
+    if (spot) {
+      const position = spot.dataset.position;
+      spot.parentElement.querySelectorAll(".demo").forEach(b => b.classList.toggle("is-active", b === spot));
+      document.getElementById("position-code").innerHTML = `<span class="f">&lt;Toaster</span> position=<span class="s">"${position}"</span> /&gt;`;
+      mount(position);
+      tastie.info("Toast at " + position.replace("-", " "));
+    }
+
+    const tab = event.target.closest('[role="tab"]');
+    if (tab) {
+      const box = tab.closest(".demo-box");
+      const panels = box.querySelectorAll('[role="tabpanel"]');
+      box.querySelectorAll('[role="tab"]').forEach((t, i) => { t.setAttribute("aria-selected", t === tab); panels[i].hidden = t !== tab; });
+    }
+  });
 </script>
 </body>
 </html>
