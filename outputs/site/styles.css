@@ -277,15 +277,12 @@ h1.reveal { animation-delay: .05s; }
 
 /* Toasts: the Dynamic Island. System font, a deeper lift, top toasts under the floating nav. */
 .tastie-viewport .tastie-toast {
-  --edge: 24px; font-family: var(--text); width: min(352px, calc(100% - 2 * var(--edge)));
+  --edge: 24px; font-family: var(--text);
   --shadow: drop-shadow(0 2px 3px rgb(0 0 0 / .14)) drop-shadow(0 12px 22px rgb(0 0 0 / .16)) drop-shadow(0 28px 48px rgb(40 30 20 / .18));
 }
 .tastie-viewport .tastie-toast:not([data-position^="bottom"]) { top: 18px; } /* Over the nav, centred in its 56px capsule (12px + 6px): the Dynamic Island. */
-.tastie-viewport .tastie-pill { min-height: 44px; padding: 8px 8px 8px 9px; gap: 10px; }
-.tastie-viewport .tastie-pill strong { font-size: 15px; font-weight: 600; letter-spacing: -.024em; padding-right: 2px; }
-.tastie-viewport .tastie-signal { width: 26px; height: 26px; }
 /* Light text on the dark island reads wider than it is, so the message tracks tighter than body text. */
-.tastie-viewport .tastie-toast-copy { font-size: 14.5px; line-height: 1.4; letter-spacing: -.025em; word-spacing: -.02em; padding: 13px 18px 15px; }
+.tastie-viewport .tastie-toast-copy { letter-spacing: -.025em; word-spacing: -.02em; }
 .tastie-viewport .tastie-toast-copy p { opacity: .72; }
 
 /* Sections */

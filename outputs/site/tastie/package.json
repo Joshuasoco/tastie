@@ -1,6 +1,6 @@
 {
   "name": "tastie",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Animated React toast notifications with action-specific sound effects.",
   "author": "Joshua Co",
   "license": "MIT",
