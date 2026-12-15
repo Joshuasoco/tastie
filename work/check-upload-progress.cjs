@@ -1,14 +1,16 @@
 // Regression check for measured upload progress: tastie.progress / tastie.settle in the React package
 // (bundled from outputs/tastie source, not the packed tarball) and Studio's generated Upload snippet.
+// Uses this folder's installed Playwright and esbuild. Run from the repository root: node work/check-upload-progress.cjs
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { installAudioProbe, expectNotes } = require("./audio-probe.cjs");
-const { chromium } = require("/Users/joshuaco/.npm/_npx/31e32ef8478fbf80/node_modules/playwright");
-const { build } = require("/Users/joshuaco/.npm/_npx/c943b712072b77c4/node_modules/esbuild");
+const { chromium } = require("playwright");
+const { build } = require("esbuild");
 
-const modules = path.resolve("work/tastie-consumer/node_modules");
-const source = path.resolve("outputs/tastie/index.js");
+const modules = path.join(__dirname, "tastie-consumer/node_modules");
+const source = path.join(__dirname, "../outputs/tastie/index.js");
+const studioPage = path.join(__dirname, "../outputs/toast-studio.html");
 const loadingCue = [[440, "sine"], [523, "sine"]];
 const successCue = [[523, "sine"], [659, "sine"], [784, "sine"]];
 
@@ -45,7 +47,10 @@ async function checkPackage(browser) {
   await expectNotes(page, loadingCue);
   assert.equal(await bar.getAttribute("aria-hidden"), "true");
   assert.equal(await bar.getAttribute("role"), null);
-  assert.equal(await bar.evaluate(el => getComputedStyle(el, "::after").animationName), "tastie-progress");
+  // Indeterminate: one SVG stroke laps the pill's edge; there is no track until progress is measured.
+  assert.equal(await bar.evaluate(el => el.tagName.toLowerCase()), "svg");
+  assert.equal(await bar.locator(".tastie-run").evaluate(el => getComputedStyle(el).animationName), "tastie-lap");
+  assert.equal(await bar.locator(".tastie-track").count(), 0);
   assert.equal(await page.locator(".tastie-percent").count(), 0);
 
   // Record anything a tick could disturb: nodes, classes, live text, sounds, pill morphs.
@@ -65,12 +70,16 @@ async function checkPackage(browser) {
     assert.equal(await api("return tastie.progress(args[0], args[1]);", id, input), true);
     assert.equal(await bar.getAttribute("aria-valuenow"), String(shown));
     assert.equal(await page.locator(".tastie-percent").textContent(), shown + "%");
+    // Determinate: the stroke covers the reported share of the edge (pathLength is 1).
+    const dash = await bar.locator(".tastie-run").evaluate(el => el.style.strokeDasharray);
+    assert.ok(Math.abs(parseFloat(dash) * 100 - shown) <= 0.5, `stroke ${dash} for ${shown}%`);
     widths.add(await page.locator(".tastie-pill").evaluate(el => el.offsetWidth));
   }
   assert.equal(await bar.getAttribute("role"), "progressbar");
   assert.equal(await bar.getAttribute("aria-label"), "Uploading photo.png");
   assert.equal(await bar.getAttribute("aria-hidden"), null);
-  assert.equal(await bar.evaluate(el => getComputedStyle(el, "::after").animationName), "none");
+  assert.equal(await bar.locator(".tastie-run").evaluate(el => getComputedStyle(el).animationName), "none");
+  assert.equal(await bar.locator(".tastie-track").count(), 1);
   assert.equal(await page.getByRole("progressbar", { name: "Uploading photo.png" }).count(), 1);
   assert.equal(widths.size, 1, "percentage ticks must not resize the pill: " + [...widths]);
   assert.equal(await page.evaluate(() => window.morphs), 0, "no pill morph animation on ticks");
@@ -145,7 +154,7 @@ async function checkPackage(browser) {
 
 async function checkStudioSnippet(browser) {
   const studio = await browser.newPage();
-  await studio.goto(pathToFileURL(path.resolve("outputs/toast-studio.html")).href);
+  await studio.goto(pathToFileURL(studioPage).href);
   await studio.getByLabel("React export format").selectOption("package");
   await studio.getByRole("button", { name: "Upload", exact: true }).click();
   for (const outcome of ["success", "error"]) {

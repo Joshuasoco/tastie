@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "es2022",
+    "lib": ["es2022", "dom"],
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "skipLibCheck": false,
+    "types": [],
+    "baseUrl": ".",
+    "paths": {
+      "tastie": ["../../outputs/tastie/index.d.ts"],
+      "react": ["../tastie-consumer/node_modules/@types/react"],
+      "react/jsx-runtime": ["../tastie-consumer/node_modules/@types/react/jsx-runtime"]
+    }
+  },
+  "files": ["check.tsx"]
+}

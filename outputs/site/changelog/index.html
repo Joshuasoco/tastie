@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Cross-document transitions opt in here, not in styles.css: Chromium settles the incoming page's opt-in before an external sheet is guaranteed to apply, and skips the transition when it reads "none". -->
+<style>@view-transition { navigation: auto; } @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }</style>
+<title>Changelog — Tastie</title>
+<meta name="description" content="Every Tastie release, with what changed and when it reached npm.">
+<meta name="theme-color" content="#f6efe9">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tastie">
+<meta property="og:title" content="Changelog — Tastie">
+<meta property="og:description" content="Every Tastie release, with what changed and when it reached npm.">
+<meta property="og:image" content="/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tastie: a dark toast reading “Changes saved” over a warm wallpaper, beside the words “Toasts with crunch.”">
+<meta name="twitter:card" content="summary_large_image">
+<script>(()=>{const d=document.documentElement;d.classList.add("js");let p={};try{p=JSON.parse(localStorage.getItem("tastie:prefs"))||{}}catch{}const a=["light","dark"].includes(p.appearance)?p.appearance:"system";d.dataset.theme=a==="dark"||(a==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.dataset.wallpaper=["aurora","apricot","sorbet","ripples","paper","folds"].includes(p.wallpaper)?p.wallpaper:"aurora";if(Number.isFinite(p.glass))d.style.setProperty("--glass",Math.min(1,Math.max(0,p.glass)))})()</script>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react-dom": "https://esm.sh/react-dom@18.3.1?deps=react@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
+    "htm": "https://esm.sh/htm@3.1.1"
+  }
+}
+</script>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/destinations.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wallpaper" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<header class="nav glass">
+  <a class="brand" href="/" aria-label="Tastie home"><img class="brand-mark" src="/logo.png" alt="" width="37" height="24">tastie</a>
+  <nav class="nav-links" aria-label="Site">
+    <a href="/#try">Playground</a>
+    <a href="/gallery/">Gallery</a>
+    <a href="/examples/">Examples</a>
+    <a href="/studio/">Studio</a>
+    <a href="/docs/">Docs</a>
+  </nav>
+  <div class="nav-tools">
+    <button class="search-btn" type="button" data-search aria-label="Search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><span class="label-text">Search</span><kbd>⌘K</kbd></button>
+    <button class="icon-btn" type="button" data-display aria-label="Display and sound" aria-haspopup="dialog" aria-expanded="false" aria-controls="display"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5v13a6.5 6.5 0 0 0 0-13z" fill="currentColor" stroke="none"/></svg></button>
+    <a class="version" href="/changelog/#r-next" aria-label="v0.4.1-rc.0, a local release candidate. npm has 0.4.0. Changelog" title="This preview runs 0.4.1-rc.0, a local release candidate. npm has 0.4.0.">v0.4.1-rc.0</a>
+    <button class="icon-btn menu-btn" type="button" data-menu aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"></span></button>
+  </div>
+</header>
+
+<main id="main" class="page">
+  <header class="page-head">
+    <p class="kicker">Changelog</p>
+    <h1>What changed, <em>and when.</em></h1>
+    <p class="lede">Dates are when each version reached npm, in UTC. Notes come from each published package.</p>
+  </header>
+  <div class="releases">
+    <article class="release glass" aria-labelledby="r-next">
+      <div class="release-meta"><h2 id="r-next">0.4.1-rc.0</h2><span>Local release candidate. Not on npm.</span></div>
+      <div class="release-body">
+        <h3>What this site runs, built from the package source</h3>
+        <ul>
+          <li>The countdown ring is gone. The npm release of 0.4.0 still draws it.</li>
+          <li>Loading toasts lose the spinner and the arrival ripple on the icon. The stroke around the edge and the shimmering title show the wait.</li>
+          <li>The icon disc is 20px, down from 26px, so the title leads. The pill's left padding grows from 9px to 12px to match.</li>
+          <li>Classic glyphs draw a whole 2px stroke at 20px, and the check, ! and i are optically centered.</li>
+          <li>No API changes: code written for 0.4.0 runs unchanged.</li>
+        </ul>
+        <div class="release-links"><a href="/docs/#candidate">How to try it</a><a href="/tastie-0.4.1-rc.0.tgz" download>tastie-0.4.1-rc.0.tgz</a></div>
+      </div>
+    </article>
+    <article class="release glass" aria-labelledby="r-040">
+      <div class="release-meta"><h2 id="r-040">0.4.0</h2><time datetime="2026-12-15">December 15, 2026</time><span class="tag">Latest</span></div>
+      <div class="release-body">
+        <h3>Change a live toast, and keep it clear of your header</h3>
+        <ul>
+          <li><code>tastie.update(id, patch)</code> changes a live toast in place, without replaying its arrival, sound or haptics.</li>
+          <li>A <code>warning</code> cue. In 0.3.1, warning toasts played the error cue.</li>
+          <li>The <code>offset</code> prop, plus safe-area padding on phones.</li>
+          <li>The <code>iconStyle</code> prop with 11 styles, and the <code>icon: "bell"</code> option.</li>
+          <li>Repeats are quiet and take the new options whole. Two actions with different handlers are two toasts, never one count.</li>
+        </ul>
+        <div class="release-links"><a href="/docs/archive/0.4.0/">Docs for 0.4.0</a><a href="https://www.npmjs.com/package/tastie/v/0.4.0" rel="noopener">npm</a><a href="/tastie-0.4.0.tgz" download>tastie-0.4.0.tgz</a></div>
+      </div>
+    </article>
+    <article class="release glass" aria-labelledby="r-031">
+      <div class="release-meta"><h2 id="r-031">0.3.1</h2><time datetime="2026-12-13">December 13, 2026</time></div>
+      <div class="release-body">
+        <h3>A larger, easier-to-read toast</h3>
+        <ul><li>The toast is 352px wide, with a 15px title, a 44px pill and a 26px icon disc.</li></ul>
+        <div class="release-links"><a href="/docs/archive/0.3.1/">Docs for 0.3.1</a><a href="https://www.npmjs.com/package/tastie/v/0.3.1" rel="noopener">npm</a><a href="/tastie-0.3.1.tgz" download>tastie-0.3.1.tgz</a></div>
+      </div>
+    </article>
+    <article class="release glass" aria-labelledby="r-030">
+      <div class="release-meta"><h2 id="r-030">0.3.0</h2><time datetime="2026-12-10">December 10, 2026</time></div>
+      <div class="release-body">
+        <h3>Hover, repeats and haptics</h3>
+        <ul>
+          <li><code>expand="hover"</code> lets the message step aside until a hover or focus.</li>
+          <li>A countdown ring shows the time left.</li>
+          <li>Firing the same toast again shows a count, such as ×3.</li>
+          <li>The <code>haptics</code> option vibrates on Android and taps on iOS 18 Safari.</li>
+        </ul>
+        <div class="release-links"><a href="/docs/archive/0.3.0/">Docs for 0.3.0</a><a href="https://www.npmjs.com/package/tastie/v/0.3.0" rel="noopener">npm</a><a href="/tastie-0.3.0.tgz" download>tastie-0.3.0.tgz</a></div>
+      </div>
+    </article>
+    <article class="release glass" aria-labelledby="r-020">
+      <div class="release-meta"><h2 id="r-020">0.2.0</h2><time datetime="2026-12-01">December 1, 2026</time></div>
+      <div class="release-body">
+        <h3>Safer fills and focus</h3>
+        <ul>
+          <li><code>fill</code> accepts <code>#rgb</code> as well as <code>#rrggbb</code>. Other values fall back to <code>#1b1b1b</code>, so no other CSS value reaches the page.</li>
+          <li>Focus inside a toast that is replaced or dismissed returns to where it was. A settle keeps the same toast, so focus stays.</li>
+          <li>The package includes its MIT license file.</li>
+        </ul>
+        <div class="release-links"><a href="/docs/archive/0.2.0/">Docs for 0.2.0</a><a href="https://www.npmjs.com/package/tastie/v/0.2.0" rel="noopener">npm</a><a href="/tastie-0.2.0.tgz" download>tastie-0.2.0.tgz</a></div>
+      </div>
+    </article>
+    <article class="release glass" aria-labelledby="r-010">
+      <div class="release-meta"><h2 id="r-010">0.1.0</h2><time datetime="2026-11-30">November 30, 2026</time></div>
+      <div class="release-body">
+        <h3>First release</h3>
+        <ul>
+          <li>Success, error, info, warning and loading toasts, promises, and upload progress with <code>tastie.progress</code> and <code>tastie.settle</code>.</li>
+          <li>Seven synthesized sound cues with a volume setting, a hex fill with contrasting text, and swipe to dismiss.</li>
+        </ul>
+        <div class="release-links"><a href="/docs/archive/0.1.0/">Docs for 0.1.0</a><a href="https://www.npmjs.com/package/tastie/v/0.1.0" rel="noopener">npm</a></div>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer class="footer">
+  <span>Tastie by Joshua Co · MIT License</span>
+  <nav aria-label="More">
+    <a href="/docs/">Docs</a>
+    <a href="/changelog/">Changelog</a>
+    <a href="/llms.txt">llms.txt</a>
+    <a href="https://www.npmjs.com/package/tastie" rel="noopener">npm</a>
+    <a href="https://github.com/Joshuasoco/tastie" rel="noopener">GitHub</a>
+  </nav>
+</footer>
+
+<p id="announce" class="sr-only" aria-live="polite"></p>
+<script type="module" src="/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "tastie-checks",
+  "private": true,
+  "scripts": {
+    "test": "node tastie-consumer/node_modules/typescript/bin/tsc -p types-040 && cd .. && node work/check-pause-remaining.cjs && node work/check-announcements-a11y.cjs && node work/check-upload-progress.cjs",
+    "test:site": "node check-040.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1",
+    "playwright": "1.64.1"
+  }
+}

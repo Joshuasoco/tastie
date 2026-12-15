@@ -39,7 +39,7 @@ export const styles = `.tastie-toast {
 .tastie-pill, .tastie-toast-body { background: var(--toast-fill, #1b1b1b); }
 .tastie-pill {
   position: relative; z-index: 1; display: flex; align-items: center; gap: 10px;
-  max-width: 100%; min-height: 44px; padding: 8px 8px 8px 9px; border-radius: 999px;
+  max-width: 100%; min-height: 44px; padding: 8px 8px 8px 12px; border-radius: 999px;
   transform-origin: var(--origin);
 }
 .tastie-toast:has(.tastie-toast-body:not([hidden])) .tastie-pill { border-radius: var(--radius); max-width: calc(100% - 2 * var(--join)); }
@@ -58,26 +58,16 @@ export const styles = `.tastie-toast {
   background-image: linear-gradient(100deg, color-mix(in srgb, var(--toast-ink, white) 50%, transparent) 38%, var(--toast-ink, white) 50%, color-mix(in srgb, var(--toast-ink, white) 50%, transparent) 62%);
   background-size: 250% 100%;
 }
-.tastie-signal { position: relative; display: grid; place-items: center; border-radius: 50%; width: 26px; height: 26px; flex: none; color: white; background: var(--signal, #696969); }
+/* A 20px disc under a 15px title, so the title leads. With the pill's 12px left padding its centre is the centre of the
+   pill's rounded end, and the pill's 10px gap (half the disc) sets it apart from the title. */
+.tastie-signal { position: relative; display: grid; place-items: center; border-radius: 50%; width: 20px; height: 20px; flex: none; color: white; background: var(--signal, #696969); }
 .tastie-signal .tastie-icon { width: 100%; height: 100%; overflow: visible; }
-.tastie-signal .tastie-countdown { position: absolute; inset: -3.5px; width: calc(100% + 7px); height: calc(100% + 7px); rotate: -90deg; overflow: visible; pointer-events: none; }
-/* The ring sits 3.5px outside the icon; the same margin keeps the pill edge and the title clear of it. */
-.tastie-signal:has(.tastie-countdown) { margin-inline: 3.5px; }
-/* A faint full track, and the time left drawn over it, so the ring reads as a timer and never as a broken border. */
-.tastie-countdown circle { fill: none; stroke: var(--toast-ink, white); stroke-width: 1.5; }
-.tastie-countdown .tastie-track { opacity: .14; }
-.tastie-countdown .tastie-time { opacity: .7; stroke-linecap: round; stroke-dasharray: 1; animation: tastie-countdown var(--tastie-duration) linear forwards; }
-.tastie-toast[data-paused] .tastie-countdown .tastie-time { animation-play-state: paused; }
-@keyframes tastie-countdown { to { stroke-dashoffset: 1; } }
 .tastie-count {
   flex: none; font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1;
   padding: 4px 6px; border-radius: 99px; background: color-mix(in srgb, currentColor 16%, transparent);
   animation: tastie-count 420ms var(--spring) both;
 }
 @keyframes tastie-count { from { opacity: 0; scale: .4; } }
-.tastie-signal::before, .tastie-signal::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
-.tastie-signal::before { inset: -3px; border: 1.5px solid transparent; border-top-color: var(--toast-ink, white); opacity: 0; }
-.tastie-signal::after { inset: 0; background: var(--signal, #696969); opacity: 0; z-index: -1; }
 .tastie-dismiss { border: 0; display: grid; place-items: center; padding: 0; width: 25px; height: 25px; border-radius: 50%; color: inherit; background: transparent; flex: none; opacity: .72; transition: opacity 150ms ease, background-color 150ms ease, transform 160ms var(--ease-out); }
 .tastie-dismiss svg { width: 13px; height: 13px; transition: transform 240ms var(--ease-out); }
 .tastie-dismiss:active { transform: scale(.88); }
@@ -112,8 +102,6 @@ export const styles = `.tastie-toast {
 .tastie-toast:is([data-phase="loading"], [data-phase="retrying"]) .tastie-pill strong { animation: tastie-text 380ms var(--ease-out) 80ms both, tastie-shimmer 1.6s linear infinite; }
 .tastie-toast.tastie-is-playing .tastie-signal { animation: tastie-pop 480ms var(--spring) 60ms both; }
 .tastie-toast.tastie-is-settling .tastie-signal { animation: tastie-tick 360ms var(--spring) both; }
-.tastie-toast:is([data-phase="loading"], [data-phase="retrying"]) .tastie-signal::before { opacity: .85; animation: tastie-spin 760ms linear infinite; }
-.tastie-toast:is(.tastie-is-playing, .tastie-is-settling):not([data-phase="loading"], [data-phase="retrying"]) .tastie-signal::after { animation: tastie-ripple 700ms var(--ease-out) 180ms both; }
 .tastie-toast:is([data-phase="success"], [data-phase="restored"]):is(.tastie-is-playing, .tastie-is-settling) .tastie-glyph { stroke-dasharray: 1; animation: tastie-draw 340ms var(--ease-out) 200ms both; }
 .tastie-toast:is(.tastie-is-playing, .tastie-is-settling) .tastie-toast-body { animation: tastie-reveal 520ms var(--ease-out) 70ms both; }
 .tastie-toast:is(.tastie-is-playing, .tastie-is-settling) .tastie-toast-copy { animation: tastie-copy 420ms var(--ease-out) 160ms both; }
@@ -128,8 +116,6 @@ export const styles = `.tastie-toast {
 @keyframes tastie-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @keyframes tastie-pop { from { opacity: 0; transform: scale(.4) rotate(-45deg); } }
 @keyframes tastie-tick { from { opacity: .4; transform: scale(.6); } }
-@keyframes tastie-spin { to { transform: rotate(1turn); } }
-@keyframes tastie-ripple { from { opacity: .5; transform: scale(1); } to { opacity: 0; transform: scale(1.75); } }
 @keyframes tastie-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 /* A damped "no": five swings that shrink, then settle. */
 @keyframes tastie-shake { 14% { translate: -6px; } 30% { translate: 5px; } 46% { translate: -3.5px; } 62% { translate: 2px; } 78% { translate: -1px; } }
@@ -158,7 +144,5 @@ export const styles = `.tastie-toast {
   .tastie-toast, .tastie-toast *, .tastie-toast *::before, .tastie-toast *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
   .tastie-progress:not([role="progressbar"]) { display: none; }
   .tastie-progress .tastie-run { transition: none; }
-  /* The ring is a slow, linear drain, not movement: it keeps its real duration. */
-  .tastie-toast .tastie-countdown .tastie-time { animation-duration: var(--tastie-duration) !important; }
 }
 ${iconStylesCSS}`;

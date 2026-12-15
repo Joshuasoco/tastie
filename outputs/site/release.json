@@ -1,0 +1,71 @@
+{
+  "stable": {
+    "version": "0.4.0",
+    "file": "/tastie-0.4.0.tgz",
+    "integrity": "sha512-14AWgbFppPwx3VCCw5DTiRkl/HTVH3/vXbUNLbylnoAXO7LccVcMYIGpA85TkjQCij/HqHrcQJF8a3VUl1FtvQ==",
+    "onNpm": true
+  },
+  "candidate": {
+    "version": "0.4.1-rc.0",
+    "file": "/tastie-0.4.1-rc.0.tgz",
+    "integrity": "sha512-YwCjLUNdsa69z9sC8rAKsOlVn65tG8KlAMXYQbmT2kzy/E9Q1jcIC9RdVsryyEOgLgM4tSmpdi8T/MICtuF3RQ==",
+    "onNpm": false,
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 1066,
+        "sha256": "1f7c93c42004f11a7609650e9201725ddc7f29915a97d7b2a1a8359c0618d44c"
+      },
+      {
+        "path": "README.md",
+        "size": 6871,
+        "sha256": "2d1ac46c062294794093ce66d498267a242b3563ef6c0b9533f857aeb0eb839a"
+      },
+      {
+        "path": "audio.js",
+        "size": 2991,
+        "sha256": "2db6c72fbaaeb6a7a4bfe78f9129af3746ae8796c42cfdcdc2bdd1129523bb02"
+      },
+      {
+        "path": "haptics.js",
+        "size": 1409,
+        "sha256": "92680f4baa7afe52d553fe2e5cf707482977ecc0d42d01044a1c1867f1431f1a"
+      },
+      {
+        "path": "icon-styles.js",
+        "size": 2523,
+        "sha256": "c659ef1ce8431cef8328af870083810ce4898d58d2d94f84e2b1abd8ed49fad3"
+      },
+      {
+        "path": "icons.js",
+        "size": 7208,
+        "sha256": "00d7ce5abe77a1c288c4040e98cb396c6cb5c44fa4d2355ab01ff7df3c11d299"
+      },
+      {
+        "path": "index.d.ts",
+        "size": 3326,
+        "sha256": "f4b060326d697ebbc3e21d8fdc6e3ec0ab3b26e6d5231bb86edba0f471118ee0"
+      },
+      {
+        "path": "index.js",
+        "size": 19527,
+        "sha256": "501c876cbccb2c0ae467114fb2d903160753b8184cdec036b4c9117afe535ec3"
+      },
+      {
+        "path": "package.json",
+        "size": 520,
+        "sha256": "43aad05688bd99e6c43fa6668e7405be2ced7185dca71d540a259cfb1301c686"
+      },
+      {
+        "path": "styles.js",
+        "size": 12650,
+        "sha256": "0bdbe31e274ecca6f33677be2bb77b9bac018ac96ec327ef74b9ed3779a8285f"
+      },
+      {
+        "path": "swipe.js",
+        "size": 2291,
+        "sha256": "cb5a97835df3839df82bb9c44837358583da7fbde6268caa82227c3c72fc3bb7"
+      }
+    ]
+  }
+}

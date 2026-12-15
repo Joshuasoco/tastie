@@ -1,0 +1,38 @@
+# Tastie
+
+> Tastie is a React 18+ toast notification library by Joshua Co. One toast is shown at a time; toasts morph between loading, success and error with spring motion and play short sounds synthesized with the Web Audio API. It has no dependencies beyond React. Current version: 0.4.0 (npm package `tastie`, MIT license).
+
+Install with `npm i tastie`, which installs 0.4.0, the latest release on npm. The demos on the Tastie site run 0.4.1-rc.0, a local release candidate that is not on npm; it has the same API as 0.4.0 and differs only in how toasts look (no countdown ring, smaller icon). Mount one `<Toaster />` near the root of the app, then call `tastie` methods from anywhere. The package entry starts with "use client", so the Toaster can sit in a Next.js App Router layout; call `tastie` from client components.
+
+## API (0.4.0)
+
+- `tastie.success(input)`, `tastie.error(input)`, `tastie.info(input)`, `tastie.warning(input)`, `tastie.loading(input)`: show a toast and return its numeric ID. `input` is a title string or an options object.
+- `tastie.dismiss(id?)`: dismiss that toast, or the active one.
+- `tastie.update(id, patch)`: change a live toast in place without replaying its arrival, sound or haptics. Returns `false` once that toast was replaced or dismissed.
+- `tastie.progress(id, percent)`: set measured progress (0 to 100) on a live loading toast. Returns `false` once that toast was replaced, dismissed or settled.
+- `tastie.settle(id, "success" | "error", input)`: settle a loading toast. Returns `false` if it was replaced, dismissed or already settled.
+- `tastie.promise(task, { loading, success, error })`: loading until the promise settles; `success` and `error` may be functions of the result or reason. Returns the task's result and propagates its rejection.
+
+Options (`TastieOptions`): `title` (required), `message`, `cue` ("loading" | "success" | "error" | "warning" | "delete" | "restored" | "retry" | "message"), `action` (`{ label, onClick }`), plus every Toaster prop for that one toast.
+
+Toaster props (`ToasterProps`): `position` ("top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right", default "top-right"), `duration` (ms, default 6000, or `null` to wait for dismissal), `fill` (hex `#rgb` or `#rrggbb`, default "#1b1b1b"; text contrast is automatic), `sound` (default true), `volume` (0 to 1, default 1), `expand` ("always" | "hover", default "always"), `haptics` (default false), `offset` (number of px, CSS length string, or `{ top, right, bottom, left }`; default 26px; the phone safe area is added), `iconStyle` ("classic" | "linear" | "bold" | "duo" | "fill" | "gestalt" | "3d" | "skeuomorphic" | "clay" | "illustrated" | "glassy"), `icon` ("status" | "bell").
+
+Behavior: a new toast replaces the current one. Firing the same toast again (same type, title, message and action) shows a quiet count such as ×3. Hover, keyboard focus or a hidden tab pauses the countdown. Escape dismisses a toast that has focus. Touch and pen users can swipe a toast sideways. Toasts announce through a status live region.
+
+Not in 0.4.0 (do not generate code for these): stacking several toasts, queue limits, custom React icons or JSX content, custom audio, multiple actions, avatars, animation presets, className or style props, an RTL option, lifecycle callbacks, headless mode. The docs' Proposals page lists them as ideas only.
+
+## Docs
+
+- [Kickstart](/docs/#kickstart): install and first toast
+- [tastie methods](/docs/#tastie): every method and its return value
+- [Toaster props](/docs/#toaster): every prop, with defaults
+- [Promises](/docs/#promises), [Upload progress](/docs/#progress), [Updates](/docs/#updates), [Actions and cues](/docs/#actions)
+- [Accessibility](/docs/#accessibility), [FAQ](/docs/#faq), [Troubleshooting](/docs/#troubleshooting)
+- [Changelog](/changelog/): every release with its npm date
+
+## Optional
+
+- [Gallery](/gallery/): twelve recipes with copyable code
+- [Examples](/examples/): small apps, and setup for Vite, Next.js, TypeScript, Tailwind CSS, React Hook Form, TanStack Query, Axios and fetch
+- [Package on npm](https://www.npmjs.com/package/tastie)
+- [Source on GitHub](https://github.com/Joshuasoco/tastie)

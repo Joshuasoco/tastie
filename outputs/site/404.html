@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Cross-document transitions opt in here, not in styles.css: Chromium settles the incoming page's opt-in before an external sheet is guaranteed to apply, and skips the transition when it reads "none". -->
+<style>@view-transition { navigation: auto; } @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }</style>
+<title>Page not found — Tastie</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="This page doesn't exist. Go back to Tastie's home page or docs.">
+<meta name="theme-color" content="#f6efe9">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tastie">
+<meta property="og:title" content="Page not found — Tastie">
+<meta property="og:description" content="This page doesn't exist. Go back to Tastie's home page or docs.">
+<meta property="og:image" content="/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tastie: a dark toast reading “Changes saved” over a warm wallpaper, beside the words “Toasts with crunch.”">
+<meta name="twitter:card" content="summary_large_image">
+<script>(()=>{const d=document.documentElement;d.classList.add("js");let p={};try{p=JSON.parse(localStorage.getItem("tastie:prefs"))||{}}catch{}const a=["light","dark"].includes(p.appearance)?p.appearance:"system";d.dataset.theme=a==="dark"||(a==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.dataset.wallpaper=["aurora","apricot","sorbet","ripples","paper","folds"].includes(p.wallpaper)?p.wallpaper:"aurora";if(Number.isFinite(p.glass))d.style.setProperty("--glass",Math.min(1,Math.max(0,p.glass)))})()</script>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react-dom": "https://esm.sh/react-dom@18.3.1?deps=react@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
+    "htm": "https://esm.sh/htm@3.1.1"
+  }
+}
+</script>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/destinations.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wallpaper" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<header class="nav glass">
+  <a class="brand" href="/" aria-label="Tastie home"><img class="brand-mark" src="/logo.png" alt="" width="37" height="24">tastie</a>
+  <nav class="nav-links" aria-label="Site">
+    <a href="/#try">Playground</a>
+    <a href="/gallery/">Gallery</a>
+    <a href="/examples/">Examples</a>
+    <a href="/studio/">Studio</a>
+    <a href="/docs/">Docs</a>
+  </nav>
+  <div class="nav-tools">
+    <button class="search-btn" type="button" data-search aria-label="Search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><span class="label-text">Search</span><kbd>⌘K</kbd></button>
+    <button class="icon-btn" type="button" data-display aria-label="Display and sound" aria-haspopup="dialog" aria-expanded="false" aria-controls="display"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5v13a6.5 6.5 0 0 0 0-13z" fill="currentColor" stroke="none"/></svg></button>
+    <a class="version" href="/changelog/#r-next" aria-label="v0.4.1-rc.0, a local release candidate. npm has 0.4.0. Changelog" title="This preview runs 0.4.1-rc.0, a local release candidate. npm has 0.4.0.">v0.4.1-rc.0</a>
+    <button class="icon-btn menu-btn" type="button" data-menu aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"></span></button>
+  </div>
+</header>
+
+<main id="main" class="page lost">
+  <div>
+    <p class="kicker">404</p>
+    <h1>This page went stale.</h1>
+    <p>There's nothing at <code data-path>this address</code>. It may have moved, or the link has a typo.</p>
+    <div class="get">
+      <a class="btn btn-primary" href="/">Go home</a>
+      <a class="btn btn-glass" href="/docs/">Read the docs</a>
+    </div>
+  </div>
+</main>
+<script type="module">
+  import { tastie, mountToaster } from "/kit.js";
+  const path = location.pathname.slice(0, 80);
+  document.querySelector("[data-path]").textContent = path;
+  mountToaster("page", null, { position: "top-center", offset: { top: 80 } });
+  setTimeout(() => tastie.error({
+    title: "Page not found",
+    message: path,
+    sound: false,
+    duration: null,
+    action: { label: "Go home", onClick: () => location.assign("/") },
+  }), 500);
+</script>
+
+<footer class="footer">
+  <span>Tastie by Joshua Co · MIT License</span>
+  <nav aria-label="More">
+    <a href="/docs/">Docs</a>
+    <a href="/changelog/">Changelog</a>
+    <a href="/llms.txt">llms.txt</a>
+    <a href="https://www.npmjs.com/package/tastie" rel="noopener">npm</a>
+    <a href="https://github.com/Joshuasoco/tastie" rel="noopener">GitHub</a>
+  </nav>
+</footer>
+
+<p id="announce" class="sr-only" aria-live="polite"></p>
+<script type="module" src="/site.js"></script>
+</body>
+</html>

@@ -3,14 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Cross-document transitions opt in here, not in styles.css: Chromium settles the incoming page's opt-in before an external sheet is guaranteed to apply, and skips the transition when it reads "none". -->
+<style>@view-transition { navigation: auto; } @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }</style>
 <title>Tastie — React toasts with crunch</title>
-<meta name="description" content="Animated React toast notifications with spring motion, morphing states and synthesized sound.">
+<meta name="description" content="Animated React toast notifications with spring motion, morphing states and synthesized sound. Build one in the playground and copy the code.">
 <meta name="theme-color" content="#f6efe9">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tastie">
+<meta property="og:title" content="Tastie — React toasts with crunch">
+<meta property="og:description" content="Spring-loaded React toasts that morph between states and play a tiny synthesized sound.">
+<meta property="og:image" content="/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tastie: a dark toast reading “Changes saved” over a warm wallpaper, beside the words “Toasts with crunch.”">
+<meta name="twitter:card" content="summary_large_image">
+<script>(()=>{const d=document.documentElement;d.classList.add("js");let p={};try{p=JSON.parse(localStorage.getItem("tastie:prefs"))||{}}catch{}const a=["light","dark"].includes(p.appearance)?p.appearance:"system";d.dataset.theme=a==="dark"||(a==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.dataset.wallpaper=["aurora","apricot","sorbet","ripples","paper","folds"].includes(p.wallpaper)?p.wallpaper:"aurora";if(Number.isFinite(p.glass))d.style.setProperty("--glass",Math.min(1,Math.max(0,p.glass)))})()</script>
 <script type="importmap">
 {
   "imports": {
@@ -21,165 +30,156 @@
   }
 }
 </script>
-<link rel="stylesheet" href="styles.css">
-<script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <div class="wallpaper" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
 <header class="nav glass">
-  <a class="brand" href="#top" aria-label="Tastie home">
-    <img class="brand-mark" src="logo.png" alt="" width="37" height="24">tastie
-  </a>
-  <nav aria-label="Site">
-    <a class="nav-section" href="#try">Playground</a>
-    <a class="nav-section" href="#sounds">Sounds</a>
-    <a class="nav-section" href="#install">Install</a>
+  <a class="brand" href="/" aria-label="Tastie home"><img class="brand-mark" src="/logo.png" alt="" width="37" height="24">tastie</a>
+  <nav class="nav-links" aria-label="Site">
+    <a href="/#try">Playground</a>
+    <a href="/gallery/">Gallery</a>
+    <a href="/examples/">Examples</a>
+    <a href="/studio/">Studio</a>
     <a href="/docs/">Docs</a>
   </nav>
-  <label class="glass-dial" title="Glass: clear to tinted">
-    <span class="sr-only">Glass tint</span>
-    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg>
-    <input id="glass" type="range" min="0" max="1" step="0.05" value="0.5">
-  </label>
-  <a class="version" href="#install" title="Install options">v0.4.0</a>
+  <div class="nav-tools">
+    <button class="search-btn" type="button" data-search aria-label="Search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><span class="label-text">Search</span><kbd>⌘K</kbd></button>
+    <button class="icon-btn" type="button" data-display aria-label="Display and sound" aria-haspopup="dialog" aria-expanded="false" aria-controls="display"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5v13a6.5 6.5 0 0 0 0-13z" fill="currentColor" stroke="none"/></svg></button>
+    <a class="version" href="/changelog/#r-next" aria-label="v0.4.1-rc.0, a local release candidate. npm has 0.4.0. Changelog" title="This preview runs 0.4.1-rc.0, a local release candidate. npm has 0.4.0.">v0.4.1-rc.0</a>
+    <button class="icon-btn menu-btn" type="button" data-menu aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"></span></button>
+  </div>
 </header>
 
-<main id="top" class="rail-wrap" style="--pages: 4">
+<main id="main" class="rail-wrap" style="--pages: 4">
   <i class="snap" style="--i: 0" aria-hidden="true"></i><i class="snap" style="--i: 1" aria-hidden="true"></i><i class="snap" style="--i: 2" aria-hidden="true"></i><i class="snap" style="--i: 3" aria-hidden="true"></i>
   <div class="rail">
-  <section class="intro panel" aria-label="Tastie">
-    <p class="eyebrow reveal"><span class="eyebrow-dot" aria-hidden="true"></span>React 18 and up. No dependencies.</p>
-    <h1 class="reveal">Toasts with <em>crunch.</em></h1>
-    <p class="lede reveal">Spring-loaded React toasts that morph between states and play a tiny synthesized sound.</p>
-    <div class="get reveal">
-      <button class="cmd cmd-main" type="button" data-copy="npm i tastie" aria-label="Copy install command: npm i tastie">
-        <span class="cmd-prompt" aria-hidden="true">$</span> npm i tastie
-        <span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span>
-      </button>
-      <a class="cmd glass" href="/docs/">Read the docs</a>
+  <section id="top" class="hero panel" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title" class="reveal"><span class="line">Toasts with</span> <em class="line">crunch.</em></h1>
+      <p class="lede reveal reveal-1">Spring-loaded React toasts that morph between states and play a tiny synthesized sound.</p>
+      <div class="get reveal reveal-2">
+        <button class="cmd cmd-main" type="button" data-copy="npm i tastie" aria-label="Copy install command: npm i tastie">
+          <span class="cmd-prompt" aria-hidden="true">$</span> npm i tastie
+          <span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span>
+        </button>
+        <a class="btn btn-glass" href="#try"><span><span class="wide-only">Open the </span>Playground</span></a>
+      </div>
+      <ul class="facts reveal reveal-3">
+        <li>React 18+</li>
+        <li>No dependencies</li>
+        <li><a href="/docs/#install">12.1 kB gzipped</a></li>
+      </ul>
     </div>
-    <div class="keys reveal" role="group" aria-labelledby="keys-label">
-      <p id="keys-label" class="keys-label">Press one. It's a real toast.</p>
-      <div class="key-row">
-        <button class="key" type="button" data-hero="publish"><i style="--dot: #8a8a8a"></i>Publish<small>Promise</small></button>
-        <button class="key" type="button" data-hero="upload"><i style="--dot: #3563c9"></i>Upload<small>Progress</small></button>
-        <button class="key" type="button" data-hero="delete"><i style="--dot: #be354a"></i>Delete<small>Undo</small></button>
-        <button class="key" type="button" data-hero="nudge"><i style="--dot: #268157"></i>Nudge<small>Repeats</small></button>
+
+    <div class="hero-stage glass reveal reveal-2">
+      <div class="screen toast-frame" id="hero-screen">
+        <p class="screen-ghost" aria-hidden="true">Your toast lands here</p>
+      </div>
+      <div class="keys" role="group" aria-labelledby="keys-label">
+        <p id="keys-label" class="keys-label">Press a key. Each one is a real toast.</p>
+        <div class="key-row">
+          <button class="key" type="button" data-hero="publish"><i style="--dot: #8a8a8a"></i>Publish<small>Promise</small></button>
+          <button class="key" type="button" data-hero="upload"><i style="--dot: #3563c9"></i>Upload<small>Progress</small></button>
+          <button class="key" type="button" data-hero="delete"><i style="--dot: #be354a"></i>Delete<small>Undo</small></button>
+          <button class="key" type="button" data-hero="nudge"><i style="--dot: #268157"></i>Nudge<small>Repeats</small></button>
+        </div>
       </div>
     </div>
   </section>
 
   <section id="try" class="stage panel" aria-labelledby="try-title">
-    <div class="section-head">
-      <p class="kicker">Playground</p>
-      <h2 id="try-title">Build a toast. <em>Copy the code.</em></h2>
-      <p class="section-note">Edit the title or details while the toast is visible.</p>
+    <div class="stage-head">
+      <div>
+        <p class="kicker">Playground</p>
+        <h2 id="try-title">Build a toast. <em>Copy the code.</em></h2>
+      </div>
+      <p class="hint">Edits change the toast on screen. Your draft stays on this device until you share it.</p>
     </div>
     <div id="playground"></div>
   </section>
 
   <section id="sounds" class="section panel" aria-labelledby="sounds-title">
     <div class="section-head" data-reveal>
-      <p class="kicker">Sound</p>
-      <h2 id="sounds-title">Every toast <em>has a sound.</em></h2>
-      <p class="section-note">Eight short cues, synthesized in the browser. No audio files to ship. Tap one to hear it.</p>
+      <div>
+        <p class="kicker">Sound</p>
+        <h2 id="sounds-title" class="section-title">Every toast <em>has a sound.</em></h2>
+      </div>
+      <p class="section-note">Eight short cues, synthesized in the browser, so there are no audio files to ship. Tap one, or press 1 to 8.</p>
     </div>
-    <div class="cues" role="group" aria-label="Play the sound cues" data-reveal></div>
+    <div class="cues glass" role="group" aria-label="Play the sound cues" data-reveal></div>
+    <div class="cues-foot" data-reveal>
+      <span>Each toast type picks its own cue. Set <code>cue</code> to choose another.</span>
+      <span class="muted-note" data-muted-note hidden>Sound is off for this site. Turn it on in <button class="link" type="button" data-open-display>Display and sound</button>.</span>
+    </div>
   </section>
 
   <section id="install" class="section panel" aria-labelledby="install-title">
     <div class="install glass" data-reveal>
-      <div class="install-copy">
+      <div>
         <p class="kicker">Install</p>
         <h2 id="install-title">Mount once. <em>Toast anywhere.</em></h2>
         <p class="section-note">Drop in one <code>&lt;Toaster /&gt;</code>, then call <code>tastie.success()</code> from anywhere.</p>
+        <ul class="install-links">
+          <li><a href="/docs/">Read the docs</a></li>
+          <li><a href="https://www.npmjs.com/package/tastie" rel="noopener">npm</a></li>
+          <li><a href="https://github.com/Joshuasoco/tastie" rel="noopener">GitHub</a></li>
+        </ul>
       </div>
-      <div class="channels">
-        <div class="channel">
-          <p class="channel-head"><span class="badge">Stable</span>0.4.0 on npm</p>
-          <button class="cmd glass" type="button" data-copy="npm i tastie" aria-label="Copy npm i tastie">
-            <span class="cmd-prompt" aria-hidden="true">$</span> npm i tastie
-            <span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span>
-          </button>
-        </div>
-        <div class="channel">
-          <p class="channel-head"><span class="badge badge-archive">Archive</span>0.4.0 from a file</p>
-          <div class="channel-row">
-            <a class="download" href="tastie-0.4.0.tgz" download>Download .tgz</a>
-            <button class="cmd glass" type="button" data-copy="npm i ./tastie-0.4.0.tgz" aria-label="Copy npm i ./tastie-0.4.0.tgz">
-              <span class="cmd-prompt" aria-hidden="true">$</span> npm i ./tastie-0.4.0.tgz
-              <span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span>
-            </button>
+      <div class="install-side">
+        <div class="pm" data-tabs data-pm>
+          <div class="segmented" role="tablist" aria-label="Package manager">
+            <button type="button" role="tab" id="pm-npm" aria-controls="pm-npm-panel" aria-selected="true" data-value="npm">npm</button>
+            <button type="button" role="tab" id="pm-pnpm" aria-controls="pm-pnpm-panel" data-value="pnpm">pnpm</button>
+            <button type="button" role="tab" id="pm-yarn" aria-controls="pm-yarn-panel" data-value="yarn">Yarn</button>
+            <button type="button" role="tab" id="pm-bun" aria-controls="pm-bun-panel" data-value="bun">Bun</button>
           </div>
-          <p class="channel-note">Save the archive in your app folder and run the command there. Both options install the same package.</p>
+          <div id="pm-npm-panel" role="tabpanel" aria-labelledby="pm-npm"><button class="cmd" type="button" data-copy="npm i tastie" aria-label="Copy npm i tastie"><span><span class="cmd-prompt" aria-hidden="true">$ </span>npm i tastie</span><span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span></button></div>
+          <div id="pm-pnpm-panel" role="tabpanel" aria-labelledby="pm-pnpm" hidden><button class="cmd" type="button" data-copy="pnpm add tastie" aria-label="Copy pnpm add tastie"><span><span class="cmd-prompt" aria-hidden="true">$ </span>pnpm add tastie</span><span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span></button></div>
+          <div id="pm-yarn-panel" role="tabpanel" aria-labelledby="pm-yarn" hidden><button class="cmd" type="button" data-copy="yarn add tastie" aria-label="Copy yarn add tastie"><span><span class="cmd-prompt" aria-hidden="true">$ </span>yarn add tastie</span><span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span></button></div>
+          <div id="pm-bun-panel" role="tabpanel" aria-labelledby="pm-bun" hidden><button class="cmd" type="button" data-copy="bun add tastie" aria-label="Copy bun add tastie"><span><span class="cmd-prompt" aria-hidden="true">$ </span>bun add tastie</span><span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span></button></div>
         </div>
+        <div class="code"><pre aria-label="App.jsx"><code>import { tastie, Toaster } from "tastie";
+
+export default function App() {
+  return (
+    &lt;&gt;
+      &lt;Toaster /&gt;
+      &lt;button onClick={() =&gt; tastie.success("Changes saved")}&gt;
+        Save
+      &lt;/button&gt;
+    &lt;/&gt;
+  );
+}</code></pre></div>
+        <p class="archive">These commands install 0.4.0, the release on npm. Installing offline? <a href="/tastie-0.4.0.tgz" download>Download tastie-0.4.0.tgz</a>, the same package, save it in your app folder and run <code>npm i ./tastie-0.4.0.tgz</code>.</p>
+        <p class="archive" id="candidate">The toasts on this site come from <strong>0.4.1-rc.0</strong>, a local release candidate that isn't on npm. It has the same API as 0.4.0, without the countdown ring and with a smaller icon. To try it, <a href="/tastie-0.4.1-rc.0.tgz" download>download tastie-0.4.1-rc.0.tgz</a> and run <code>npm i ./tastie-0.4.1-rc.0.tgz</code>.</p>
       </div>
     </div>
   </section>
   </div>
 </main>
 
+<nav class="rail-indicator glass" aria-label="Sections">
+  <a href="#top">Intro</a>
+  <a href="#try">Playground</a>
+  <a href="#sounds">Sounds</a>
+  <a href="#install">Install</a>
+</nav>
+
 <footer class="footer">
-  <span>Tastie by Joshua Co</span>
-  <span><a href="/docs/">Docs</a> · MIT License</span>
+  <span>Tastie by Joshua Co · MIT License</span>
+  <nav aria-label="More">
+    <a href="/docs/">Docs</a>
+    <a href="/changelog/">Changelog</a>
+    <a href="/llms.txt">llms.txt</a>
+    <a href="https://www.npmjs.com/package/tastie" rel="noopener">npm</a>
+    <a href="https://github.com/Joshuasoco/tastie" rel="noopener">GitHub</a>
+  </nav>
 </footer>
 
 <p id="announce" class="sr-only" aria-live="polite"></p>
-
-<script type="module" src="app.js"></script>
-<script>
-  // Reveal lower sections once, as they scroll in.
-  const io = new IntersectionObserver(entries => entries.forEach(entry => {
-    if (entry.isIntersecting) { entry.target.classList.add("in-view"); io.unobserve(entry.target); }
-  }), { rootMargin: "0px 0px -80px" });
-  document.querySelectorAll("[data-reveal]").forEach(el => io.observe(el));
-
-  // Glass tint, like iOS 27's clear-to-tinted setting: one variable every glass surface reads.
-  const glass = document.getElementById("glass");
-  const tint = () => {
-    document.documentElement.style.setProperty("--glass", glass.value);
-    glass.style.setProperty("--v", glass.value);
-  };
-  glass.addEventListener("input", tint);
-  tint();
-
-  // Sideways pages: on wide screens the page scrolls down as usual, and that scroll slides the rail sideways.
-  // Moving scrollLeft (not a transform) keeps fixed toasts on the viewport and the glass blurring what is behind.
-  const wrap = document.querySelector(".rail-wrap");
-  const rail = wrap.querySelector(".rail");
-  const pages = [...rail.children];
-  const sideways = matchMedia("(min-width: 1100px) and (min-height: 760px)"); // Same as the rail query in styles.css.
-  const span = () => wrap.offsetHeight - innerHeight;
-  const slide = () => rail.scrollWidth - rail.clientWidth;
-  let placed = 0; // The scrollLeft sync() last set, so the rail's own scroll event can tell it apart.
-  function sync() {
-    if (!sideways.matches) return;
-    const progress = Math.min(1, Math.max(0, (scrollY - wrap.offsetTop) / span()));
-    rail.scrollLeft = progress * slide();
-    placed = rail.scrollLeft;
-  }
-  const go = i => scrollTo({ top: wrap.offsetTop + span() * i / (pages.length - 1), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  addEventListener("scroll", sync, { passive: true });
-  addEventListener("resize", sync);
-  sideways.addEventListener("change", () => { rail.scrollLeft = 0; sync(); });
-  // Section links go to their page, not to the top of the rail.
-  document.addEventListener("click", event => {
-    const link = event.target.closest('a[href^="#"]');
-    const page = link && pages.indexOf(document.querySelector(link.hash));
-    if (!sideways.matches || page === null || page < 0) return;
-    event.preventDefault();
-    go(page);
-  });
-  // Tabbing into a later page scrolls the rail itself; bring the page scroll along so the two never disagree.
-  // Scrolls that sync() caused are skipped, or they would fight a smooth scroll frame by frame.
-  rail.addEventListener("scroll", () => {
-    if (!sideways.matches || Math.abs(rail.scrollLeft - placed) < 2) return;
-    const top = wrap.offsetTop + rail.scrollLeft / slide() * span();
-    if (Math.abs(top - scrollY) > 2) scrollTo({ top, behavior: "auto" });
-  }, { passive: true });
-  sync();
-
-</script>
+<script type="module" src="/app.js"></script>
 </body>
 </html>

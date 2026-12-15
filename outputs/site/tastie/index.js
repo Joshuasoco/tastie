@@ -298,8 +298,6 @@ export function Toaster({ position = "top-right", sound = true, volume = 1, dura
   const glyphs = iconStyles.includes(shown?.iconStyle) ? shown.iconStyle : iconStyles.includes(iconStyle) ? iconStyle : "classic";
   const action = shown?.action;
   const measured = shown?.kind === "loading" && shown.progress !== undefined;
-  const shownTimeout = shown?.duration === undefined ? duration : shown.duration;
-  const ring = shown && shown.kind !== "loading" && typeof shownTimeout === "number" && shownTimeout > 0 ? shownTimeout : 0;
   // expand="hover": the message shows when the toast arrives; once the pointer has been over it and left, only the
   // title stays until the next hover or keyboard focus. Touch screens (no hover) and toasts with an action keep it
   // open, so a button is never hidden. A leaving toast keeps the state it had.
@@ -345,11 +343,7 @@ export function Toaster({ position = "top-right", sound = true, volume = 1, dura
       },
       h("div", { className: "tastie-pill", key: shown.id + shown.kind, ref: pill },
         h("span", { className: "tastie-signal", "data-icon": glyphs, "aria-hidden": true },
-          statusIcon((shown.icon ?? icon) === "bell" ? "bell" : shown.cue ?? shown.kind, glyphs),
-          // Countdown ring: drains over the toast's time and freezes while the timer is paused. Keyed so a repeat restarts it.
-          ring > 0 && h("svg", { className: "tastie-countdown", key: shown.stamp + ":" + ring, viewBox: "0 0 32 32", style: { "--tastie-duration": ring + "ms" } },
-            h("circle", { className: "tastie-track", cx: 16, cy: 16, r: 15 }),
-            h("circle", { className: "tastie-time", cx: 16, cy: 16, r: 15, pathLength: 1 }))),
+          statusIcon((shown.icon ?? icon) === "bell" ? "bell" : shown.cue ?? shown.kind, glyphs)),
         h("strong", null, shown.title),
         shown.count > 1 && h("span", { className: "tastie-count", key: shown.count, "aria-hidden": true }, "×" + count),
         measured && h("span", { className: "tastie-percent", "aria-hidden": true }, shown.progress + "%"),

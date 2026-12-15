@@ -3,8 +3,8 @@
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
-const { chromium } = require("/Users/joshuaco/.npm/_npx/31e32ef8478fbf80/node_modules/playwright");
-const { build } = require("/Users/joshuaco/.npm/_npx/c943b712072b77c4/node_modules/esbuild");
+const { chromium } = require("playwright");
+const { build } = require("esbuild");
 
 const LIVE = "[aria-live],[role=status],[role=alert],[role=log],[role=timer],[role=marquee],[role=progressbar]";
 
@@ -95,11 +95,11 @@ async function checkPackage(browser) {
     window.finish = finish;
   });
   await page.locator(".tastie-pill strong").getByText("Saving file").waitFor();
-  await page.locator(".tastie-toast").hover(); // Re-renders (hover/focus state) must not re-announce.
+  await page.locator(".tastie-pill").hover(); // The transparent space beside the pill passes clicks through.
   await page.mouse.move(0, 0);
   await page.evaluate(() => window.finish("report.pdf"));
   await page.locator(".tastie-pill strong").getByText("File saved").waitFor();
-  await page.locator(".tastie-toast").hover();
+  await page.locator(".tastie-pill").hover();
   assert.deepEqual(await page.evaluate(() => window.liveLog), ["Saving file", "File saved. report.pdf"]);
   assert.equal(await page.locator(".tastie-toast").evaluate((el, live) => el.closest(live), LIVE), null, "toast body must not sit in a live region");
 
@@ -151,6 +151,17 @@ async function checkPackage(browser) {
   await still.addScriptTag({ content: bundle.outputFiles[0].text });
   await still.evaluate(() => window.tastie.success("Calm"));
   assert.equal(await still.locator(".tastie-toast").evaluate(el => getComputedStyle(el).animationDuration), "1e-06s");
+  const id = await still.evaluate(() => window.tastie.info({ title: "Reminder", icon: "bell" }));
+  await still.locator(".tastie-bell").waitFor();
+  await still.evaluate(recordLive, ".tastie-status");
+  for (const iconStyle of ["linear", "bold", "duo", "fill", "gestalt", "3d", "skeuomorphic", "clay", "illustrated", "glassy", "classic"]) {
+    await still.evaluate(({ id, iconStyle }) => window.tastie.update(id, { iconStyle }), { id, iconStyle });
+    const bell = still.locator(`[data-icon="${iconStyle}"] .tastie-bell`);
+    await bell.waitFor({ timeout: 2000 });
+    assert.equal(await bell.getAttribute("aria-hidden"), "true");
+    assert.equal(await bell.evaluate(el => getComputedStyle(el).animationName), "none");
+  }
+  assert.deepEqual(await still.evaluate(() => window.liveLog), [], "restyling the icon must not re-announce the toast");
   await still.close();
 }
 

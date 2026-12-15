@@ -1,9 +1,12 @@
 export const iconStylesCSS = `
-.tastie-signal { --mark: currentColor; --weight: 2; }
+/* 2.4 units is a whole 2px stroke on the 20px classic disc. */
+.tastie-signal { --mark: currentColor; --weight: 2.4; }
 .tastie-signal:not([data-icon="classic"]) {
   --tone: color-mix(in oklab, var(--signal, #696969) 52%, var(--toast-ink, white));
   background: none; color: var(--tone); --weight: 2.45;
 }
+/* The drawn styles bring their own outline inside the box, so they draw 2px larger (a 19px circle) in the same 20px slot. */
+.tastie-signal:not([data-icon="classic"]) .tastie-icon { width: 22px; height: 22px; margin: -1px; }
 .tastie-glyph { stroke: var(--mark); stroke-width: var(--weight); fill: none; }
 .tastie-signal[data-icon="linear"] .tastie-shape,
 .tastie-signal[data-icon="gestalt"] .tastie-shape { fill: none; stroke: currentColor; stroke-width: 1.6; }

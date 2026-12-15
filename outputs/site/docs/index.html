@@ -3,46 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Cross-document transitions opt in here, not in styles.css: Chromium settles the incoming page's opt-in before an external sheet is guaranteed to apply, and skips the transition when it reads "none". -->
+<style>@view-transition { navigation: auto; } @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }</style>
 <title>Docs — Tastie</title>
 <meta name="description" content="How to install and use Tastie, animated React toast notifications with synthesized sound.">
 <meta name="theme-color" content="#f6efe9">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tastie">
+<meta property="og:title" content="Docs — Tastie">
+<meta property="og:description" content="How to install and use Tastie, animated React toast notifications with synthesized sound.">
+<meta property="og:image" content="/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tastie: a dark toast reading “Changes saved” over a warm wallpaper, beside the words “Toasts with crunch.”">
+<meta name="twitter:card" content="summary_large_image">
+<script>(()=>{const d=document.documentElement;d.classList.add("js");let p={};try{p=JSON.parse(localStorage.getItem("tastie:prefs"))||{}}catch{}const a=["light","dark"].includes(p.appearance)?p.appearance:"system";d.dataset.theme=a==="dark"||(a==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.dataset.wallpaper=["aurora","apricot","sorbet","ripples","paper","folds"].includes(p.wallpaper)?p.wallpaper:"aurora";if(Number.isFinite(p.glass))d.style.setProperty("--glass",Math.min(1,Math.max(0,p.glass)))})()</script>
 <script type="importmap">
 {
   "imports": {
     "react": "https://esm.sh/react@18.3.1",
     "react-dom": "https://esm.sh/react-dom@18.3.1?deps=react@18.3.1",
-    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1"
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
+    "htm": "https://esm.sh/htm@3.1.1"
   }
 }
 </script>
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <div class="wallpaper" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
 <header class="nav glass">
-  <a class="brand" href="/" aria-label="Tastie home">
-    <img class="brand-mark" src="/logo.png" alt="" width="37" height="24">tastie
-  </a>
-  <nav aria-label="Site">
-    <a class="nav-section" href="/#try">Playground</a>
-    <a class="nav-section" href="/#sounds">Sounds</a>
-    <a class="nav-section" href="/#install">Install</a>
-    <a href="/docs/" aria-current="page">Docs</a>
+  <a class="brand" href="/" aria-label="Tastie home"><img class="brand-mark" src="/logo.png" alt="" width="37" height="24">tastie</a>
+  <nav class="nav-links" aria-label="Site">
+    <a href="/#try">Playground</a>
+    <a href="/gallery/">Gallery</a>
+    <a href="/examples/">Examples</a>
+    <a href="/studio/">Studio</a>
+    <a href="/docs/">Docs</a>
   </nav>
-  <a class="version" href="#install" title="Install options">v0.4.0</a>
+  <div class="nav-tools">
+    <button class="search-btn" type="button" data-search aria-label="Search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><span class="label-text">Search</span><kbd>⌘K</kbd></button>
+    <button class="icon-btn" type="button" data-display aria-label="Display and sound" aria-haspopup="dialog" aria-expanded="false" aria-controls="display"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5v13a6.5 6.5 0 0 0 0-13z" fill="currentColor" stroke="none"/></svg></button>
+    <a class="version" href="/changelog/#r-next" aria-label="v0.4.1-rc.0, a local release candidate. npm has 0.4.0. Changelog" title="This preview runs 0.4.1-rc.0, a local release candidate. npm has 0.4.0.">v0.4.1-rc.0</a>
+    <button class="icon-btn menu-btn" type="button" data-menu aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"></span></button>
+  </div>
 </header>
 
-<main class="docs">
+<main id="main" class="docs">
+
   <nav class="docs-side glass" aria-label="Docs">
     <p class="docs-group">Basics</p>
     <a href="#kickstart">Kickstart</a>
-    <a href="#install">Install</a>
+    <a href="#install">Install and size</a>
     <p class="docs-group">API</p>
     <a href="#tastie">tastie</a>
     <a href="#toaster">Toaster</a>
@@ -54,10 +70,34 @@
     <a href="#icons">Icons</a>
     <a href="#offset">Offset</a>
     <a href="#behavior">Behavior</a>
+    <p class="docs-group">Help</p>
+    <a href="#accessibility">Accessibility</a>
+    <a href="#faq">FAQ</a>
+    <a href="#troubleshooting">Troubleshooting</a>
+    <a href="#support">Browser support</a>
+    <p class="docs-group">Compare</p>
+    <a href="#compare">Comparison</a>
+    <a href="#from-sonner">From Sonner</a>
+    <a href="#from-hot-toast">From React Hot Toast</a>
+    <a href="#from-toastify">From React Toastify</a>
+    <p class="docs-group">Next</p>
+    <a href="#proposals">Proposals</a>
   </nav>
 
   <div class="docs-body">
-    <!-- One page per topic: the URL hash picks it, Kickstart shows when there is none. -->
+
+    <div class="docs-tools">
+      <label class="select version-select"><span class="sr-only">Docs version</span><select id="docs-version">
+        <option value="/docs/" selected>0.4.0 (latest)</option>
+        <option value="/docs/archive/0.3.1/">0.3.1</option>
+        <option value="/docs/archive/0.3.0/">0.3.0</option>
+        <option value="/docs/archive/0.2.0/">0.2.0</option>
+        <option value="/docs/archive/0.1.0/">0.1.0</option>
+      </select></label>
+      <span class="grow"></span>
+      <button type="button" class="btn btn-plain" id="copy-md"><span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span>Copy page as Markdown</button>
+    </div>
+    <!-- One page per topic: the URL hash picks it. Kickstart shows when there is none. -->
     <section id="kickstart" class="doc-page" aria-labelledby="kickstart-title">
       <p class="kicker">Basics</p>
       <h1 id="kickstart-title" tabindex="-1">Kickstart</h1>
@@ -65,8 +105,9 @@
 
       <h2>Install</h2>
       <p>Run this in your app folder to install Tastie 0.4.0 from npm.</p>
-      <div class="code"><pre><code>npm install tastie</code></pre></div>
-      <p>Upgrading from 0.3.x? See <a href="#install">what changed in 0.4.0</a>.</p>
+      <div class="pm" data-tabs data-pm><div class="segmented" role="tablist" aria-label="Package manager"><button type="button" role="tab" id="k-pm-npm" aria-controls="k-pm-npm-panel" aria-selected="true" data-value="npm">npm</button><button type="button" role="tab" id="k-pm-pnpm" aria-controls="k-pm-pnpm-panel" data-value="pnpm">pnpm</button><button type="button" role="tab" id="k-pm-yarn" aria-controls="k-pm-yarn-panel" data-value="yarn">Yarn</button><button type="button" role="tab" id="k-pm-bun" aria-controls="k-pm-bun-panel" data-value="bun">Bun</button></div><div id="k-pm-npm-panel" role="tabpanel" aria-labelledby="k-pm-npm"><button class="cmd" type="button" data-copy="npm i tastie" aria-label="Copy npm i tastie"><span><span class="cmd-prompt" aria-hidden="true">$ </span>npm i tastie</span><span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span></button></div><div id="k-pm-pnpm-panel" role="tabpanel" aria-labelledby="k-pm-pnpm" hidden><button class="cmd" type="button" data-copy="pnpm add tastie" aria-label="Copy pnpm add tastie"><span><span class="cmd-prompt" aria-hidden="true">$ </span>pnpm add tastie</span><span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span></button></div><div id="k-pm-yarn-panel" role="tabpanel" aria-labelledby="k-pm-yarn" hidden><button class="cmd" type="button" data-copy="yarn add tastie" aria-label="Copy yarn add tastie"><span><span class="cmd-prompt" aria-hidden="true">$ </span>yarn add tastie</span><span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span></button></div><div id="k-pm-bun-panel" role="tabpanel" aria-labelledby="k-pm-bun" hidden><button class="cmd" type="button" data-copy="bun add tastie" aria-label="Copy bun add tastie"><span><span class="cmd-prompt" aria-hidden="true">$ </span>bun add tastie</span><span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span></button></div></div>
+      <p>Upgrading from 0.3.x? See <a href="#install">what changed in 0.4.0</a>, or the <a href="/changelog/">changelog</a>.</p>
+      <p>The demos on this site run 0.4.1-rc.0, a local release candidate with the same API. It isn't on npm. See <a href="#candidate">Try the release candidate</a>.</p>
 
       <h2>Add the Toaster</h2>
       <p>Render one <code>Toaster</code> at the root of a React 18+ app. In the Next.js App Router, put it in a client component.</p>
@@ -175,11 +216,11 @@ tastie.info({ title: "Copied", position: "bottom-left" });</code></pre></div>
 
     <section id="install" class="doc-page" aria-labelledby="install-title">
       <p class="kicker">Basics</p>
-      <h1 id="install-title" tabindex="-1">Install</h1>
+      <h1 id="install-title" tabindex="-1">Install and size</h1>
       <p class="docs-lede">Install Tastie 0.4.0 from npm or download the same package as a file.</p>
 
       <h2>Install from npm</h2>
-      <div class="code"><pre><code>npm install tastie</code></pre></div>
+      <div class="pm" data-tabs data-pm><div class="segmented" role="tablist" aria-label="Package manager"><button type="button" role="tab" id="i-pm-npm" aria-controls="i-pm-npm-panel" aria-selected="true" data-value="npm">npm</button><button type="button" role="tab" id="i-pm-pnpm" aria-controls="i-pm-pnpm-panel" data-value="pnpm">pnpm</button><button type="button" role="tab" id="i-pm-yarn" aria-controls="i-pm-yarn-panel" data-value="yarn">Yarn</button><button type="button" role="tab" id="i-pm-bun" aria-controls="i-pm-bun-panel" data-value="bun">Bun</button></div><div id="i-pm-npm-panel" role="tabpanel" aria-labelledby="i-pm-npm"><button class="cmd" type="button" data-copy="npm i tastie" aria-label="Copy npm i tastie"><span><span class="cmd-prompt" aria-hidden="true">$ </span>npm i tastie</span><span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span></button></div><div id="i-pm-pnpm-panel" role="tabpanel" aria-labelledby="i-pm-pnpm" hidden><button class="cmd" type="button" data-copy="pnpm add tastie" aria-label="Copy pnpm add tastie"><span><span class="cmd-prompt" aria-hidden="true">$ </span>pnpm add tastie</span><span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span></button></div><div id="i-pm-yarn-panel" role="tabpanel" aria-labelledby="i-pm-yarn" hidden><button class="cmd" type="button" data-copy="yarn add tastie" aria-label="Copy yarn add tastie"><span><span class="cmd-prompt" aria-hidden="true">$ </span>yarn add tastie</span><span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span></button></div><div id="i-pm-bun-panel" role="tabpanel" aria-labelledby="i-pm-bun" hidden><button class="cmd" type="button" data-copy="bun add tastie" aria-label="Copy bun add tastie"><span><span class="cmd-prompt" aria-hidden="true">$ </span>bun add tastie</span><span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span></button></div></div>
       <p>To upgrade from 0.3.x or replace a local preview, run <code>npm install tastie@^0.4.0</code>.</p>
 
       <h2>Install from a file</h2>
@@ -187,6 +228,17 @@ tastie.info({ title: "Copied", position: "bottom-left" });</code></pre></div>
       <p><a class="download" href="/tastie-0.4.0.tgz" download>Download tastie-0.4.0.tgz</a></p>
       <div class="code"><pre><code>npm install ./tastie-0.4.0.tgz</code></pre></div>
       <p>Keep the file in your repository so teammates can install it.</p>
+
+      <h2 id="candidate" tabindex="-1">Try the release candidate</h2>
+      <p>This site runs <strong>0.4.1-rc.0</strong>, built from the package source for the next release. It isn't on npm: <code>npm install tastie</code> still installs 0.4.0. The API is the same, so code from these docs runs on both. What looks different:</p>
+      <ul>
+        <li>No countdown ring around the icon of a timed toast.</li>
+        <li>Loading shows the stroke running around the toast's edge and the shimmering title, without the spinner and arrival ripple on the icon.</li>
+        <li>The icon disc is 20px, down from 26px, and the classic glyphs are redrawn for that size.</li>
+      </ul>
+      <p><a class="download" href="/tastie-0.4.1-rc.0.tgz" download>Download tastie-0.4.1-rc.0.tgz</a></p>
+      <div class="code"><pre><code>npm install ./tastie-0.4.1-rc.0.tgz</code></pre></div>
+      <p>To go back to the release, run <code>npm install tastie@0.4.0</code>.</p>
 
       <h2>What 0.4.0 adds</h2>
       <div class="docs-table" role="region" aria-label="What 0.4.0 adds" tabindex="0">
@@ -201,6 +253,11 @@ tastie.info({ title: "Copied", position: "bottom-left" });</code></pre></div>
           </tbody>
         </table>
       </div>
+
+      <h2 id="size">Size</h2>
+      <p>What Tastie adds to your bundle, with React left out. Styles and icons are included: Tastie injects them from JavaScript, so there is no CSS file to add.</p>
+<div class="docs-table " role="region" aria-label="Bundle size by version" tabindex="0"><table><caption>Measured December 15, 2026 with esbuild 0.28.1 (<code>--bundle --minify --format=esm --platform=browser</code>, React external), then <code>gzip -9 -n</code>.</caption><thead><tr><th scope="col">Version</th><th scope="col">Minified</th><th scope="col">Gzipped</th></tr></thead><tbody><tr><td>0.4.1-rc.0 (local candidate, not on npm)</td><td>32,574 B</td><td>11,778 B</td></tr><tr><td><strong>0.4.0</strong> (latest on npm)</td><td>34,388 B</td><td>12,094 B</td></tr><tr><td>0.3.1</td><td>26,069 B</td><td>9,155 B</td></tr><tr><td>0.3.0</td><td>26,022 B</td><td>9,129 B</td></tr><tr><td>0.2.0</td><td>19,972 B</td><td>6,718 B</td></tr><tr><td>0.1.0</td><td>19,825 B</td><td>6,645 B</td></tr></tbody></table></div>
+      <p>Tastie has no dependencies beyond React 18 or later. See <a href="#compare">how it compares</a>.</p>
     </section>
 
     <section id="tastie" class="doc-page" aria-labelledby="tastie-title">
@@ -255,7 +312,13 @@ tastie.info({ title: "Copied", position: "bottom-left" });</code></pre></div>
       <p class="kicker">API</p>
       <h1 id="toaster-title" tabindex="-1">Toaster</h1>
       <p class="docs-lede">The component that renders toasts. Mount it once; its props set the defaults for every toast.</p>
-      <div class="code"><pre><code>&lt;Toaster position="bottom-center" duration={4000} volume={0.6} expand="hover" haptics /&gt;</code></pre></div>
+      <div class="code"><pre><code>&lt;Toaster
+  position="bottom-center"
+  duration={4000}
+  volume={0.6}
+  expand="hover"
+  haptics
+/&gt;</code></pre></div>
 
       <h2>Props</h2>
       <div class="docs-table" role="region" aria-label="Props" tabindex="0">
@@ -275,6 +338,33 @@ tastie.info({ title: "Copied", position: "bottom-left" });</code></pre></div>
           </tbody>
         </table>
       </div>
+      <h2 id="try-props">Try the props</h2>
+      <p>Change a prop and this page's Toaster changes with it. The code is what you'd write.</p>
+      <div class="props-editor card" id="props-editor">
+        <div class="props-grid">
+          <label class="field"><span class="label">position</span><span class="select"><select data-prop="position">
+            <option>top-left</option><option>top-center</option><option selected>top-right</option><option>bottom-left</option><option>bottom-center</option><option>bottom-right</option></select></span></label>
+          <label class="field"><span class="label">duration</span><span class="select"><select data-prop="duration">
+            <option value="3000">3000</option><option value="6000" selected>6000 (default)</option><option value="10000">10000</option><option value="null">null (stay)</option></select></span></label>
+          <label class="field"><span class="label">fill</span><span class="select"><select data-prop="fill">
+            <option value="#1b1b1b" selected>#1b1b1b (default)</option><option value="#ffffff">#ffffff</option><option value="#3b63e0">#3b63e0</option><option value="#ef4520">#ef4520</option><option value="#f6e7ff">#f6e7ff</option></select></span></label>
+          <label class="field"><span class="label">iconStyle</span><span class="select"><select data-prop="iconStyle" id="prop-icon-style"></select></span></label>
+          <label class="field"><span class="label">icon</span><span class="select"><select data-prop="icon"><option selected>status</option><option>bell</option></select></span></label>
+          <label class="field"><span class="label">expand</span><span class="select"><select data-prop="expand"><option selected>always</option><option>hover</option></select></span></label>
+          <label class="field"><span class="label">offset <small>top, px</small></span><span class="select"><select data-prop="offset">
+            <option value="26">26 (default)</option><option value="84" selected>84</option><option value="120">120</option></select></span></label>
+          <label class="field"><span class="label">volume <output id="prop-volume-out">1</output></span><span class="range-row"><input type="range" data-prop="volume" min="0" max="1" step="0.1" value="1" style="--v: 1"></span></label>
+          <label class="field field-switch"><span class="label">sound</span><input type="checkbox" role="switch" data-prop="sound" checked></label>
+          <label class="field field-switch"><span class="label">haptics</span><input type="checkbox" role="switch" data-prop="haptics"></label>
+        </div>
+        <div class="props-foot">
+          <button type="button" class="btn btn-primary" id="props-fire">Fire a toast</button>
+          <button type="button" class="btn btn-plain" id="props-reset">Reset</button>
+        </div>
+        <div class="code"><pre aria-label="Toaster"><code id="props-code">&lt;Toaster offset={{ top: 84 }} /&gt;</code></pre></div>
+      </div>
+      <p class="muted-note" data-muted-note>Sound is off for this site. <button type="button" class="link" data-open-display>Turn it on</button> to hear the cues.</p>
+      <p>This page starts at <code>offset={{ top: 84 }}</code> to clear its floating nav. <code>haptics</code> does nothing on desktop browsers.</p>
     </section>
 
     <section id="promises" class="doc-page" aria-labelledby="promises-title">
@@ -424,191 +514,285 @@ tastie.info({
         </table>
       </div>
     </section>
+
+    <section id="accessibility" class="doc-page" aria-labelledby="accessibility-title">
+      <p class="kicker">Help</p>
+      <h1 id="accessibility-title" tabindex="-1">Accessibility</h1>
+      <p class="docs-lede">What Tastie does for screen readers, keyboards and motion settings, and what's left to you.</p>
+
+      <div class="demo-box">
+        <div class="demo-tabs" role="tablist" aria-label="Screen reader demo"><button type="button" role="tab" aria-selected="true">Preview</button><button type="button" role="tab" aria-selected="false">Code</button></div>
+        <div class="demo-stage" role="tabpanel">
+          <button type="button" class="demo" data-run="a11ySave"><i style="background:#268157"></i>Fire a toast</button>
+          <button type="button" class="demo" data-run="a11yUpdate"><i style="background:#3563c9"></i>Update it</button>
+          <button type="button" class="demo" data-run="a11yUpload"><i style="background:#8a8a8a"></i>Upload</button>
+          <button type="button" class="demo" data-run="a11yUndo"><i style="background:#696969"></i>With an action</button>
+          <div class="hears">
+            <p class="group-title" id="hears-title">What a screen reader hears</p>
+            <ol class="live-log" id="live-log" aria-labelledby="hears-title"><li class="live-empty">Fire a toast to see its announcement.</li></ol>
+          </div>
+        </div>
+        <div class="code" role="tabpanel" hidden><pre><code>const id = tastie.success({ title: "Changes saved", message: "Version 12 is live." });
+// Heard: "Changes saved. Version 12 is live."
+
+tastie.update(id, { title: "Changes published" });
+// Heard: "Changes published. Version 12 is live."
+
+const upload = tastie.loading("Uploading report.pdf");
+tastie.progress(upload, 40); // The bar moves. Nothing new is announced.</code></pre></div>
+      </div>
+
+      <h2>Screen readers</h2>
+      <ul>
+        <li>Each toast's title and message are announced through a <code>role="status"</code> region, which waits for the screen reader to finish speaking. A repeat adds its count, such as "(3)".</li>
+        <li>An update announces the new text. Progress ticks don't: measured progress is a <code>progressbar</code> with its value, so it can be read on demand.</li>
+        <li>The close button is labelled "Dismiss toast". Icons are hidden from assistive technology, since the title already says what happened.</li>
+      </ul>
+
+      <h2>Keyboard</h2>
+      <ul>
+        <li>The toast's buttons are in the tab order wherever you render the Toaster. Focus inside the toast pauses its timer.</li>
+        <li>Escape dismisses the toast while focus is inside it.</li>
+        <li>When a focused toast goes, focus returns to where it was before. A settle keeps the same toast, so focus stays.</li>
+      </ul>
+
+      <h2>Motion and touch</h2>
+      <ul>
+        <li>With Reduce Motion on, Tastie replaces its movement with fades and skips the width morph and the count bump.</li>
+        <li>Swiping is for touch and pen only. The close button always works.</li>
+        <li>Hover, keyboard focus or a hidden tab pauses the countdown, and it resumes with the time that was left.</li>
+      </ul>
+
+      <h2>What's left to you</h2>
+      <ul>
+        <li>Keep titles short and put the detail in <code>message</code>. Both are read aloud.</li>
+        <li>Give a toast with an action <code>duration: null</code>, so there's time to reach it by keyboard.</li>
+        <li>Don't put the only copy of something important in a toast. It goes away.</li>
+        <li>Check the contrast of a custom <code>fill</code>. Tastie picks black or white text for it, but a mid-tone fill can still be hard to read. The <a href="/studio/#theme">Theme tool</a> shows the ratio.</li>
+        <li>Sound plays only after someone interacts with the page. Offer a way to mute it, as this site's Display menu does, or set <code>sound={false}</code>.</li>
+      </ul>
+    </section>
+
+    <section id="faq" class="doc-page" aria-labelledby="faq-title">
+      <p class="kicker">Help</p>
+      <h1 id="faq-title" tabindex="-1">FAQ</h1>
+      <p class="docs-lede">Short answers to the questions people ask first.</p>
+
+      <div class="faq">
+        <details><summary>Does Tastie work with the Next.js App Router?</summary><div><p>Yes. The package starts with <code>"use client"</code>, so you can render <code>&lt;Toaster /&gt;</code> in <code>app/layout.tsx</code>. Call <code>tastie</code> from client components, in event handlers or effects. See the <a href="/examples/#fw-next">Next.js example</a>.</p></div></details>
+        <details><summary>Can I show more than one toast at a time?</summary><div><p>Not in 0.4.0. Tastie shows one toast and a new one replaces it. Firing the same toast again shows a count, and <code>tastie.update</code> changes the live toast without replacing it. Stacking is a <a href="#proposals">proposal</a>.</p></div></details>
+        <details><summary>Why don't I hear anything?</summary><div><p>Browsers start audio only after someone has clicked, tapped or pressed a key on the page, so a toast fired on page load is silent. Also check <code>sound</code> and <code>volume</code>, and the device's mute switch.</p></div></details>
+        <details><summary>Does it vibrate on iPhone?</summary><div><p>With <code>haptics</code> on, iOS 18 and later Safari plays one system tap, only when the toast comes from a tap or click. Android uses the Vibration API with a pattern per cue. Desktop browsers have no haptics.</p></div></details>
+        <details><summary>Can I put my own component inside a toast?</summary><div><p>No. <code>title</code> and <code>message</code> are strings, and the icon comes from <code>iconStyle</code> and <code>icon</code>. Custom content is a <a href="#proposals">proposal</a>.</p></div></details>
+        <details><summary>How do I change the colors?</summary><div><p>Pass a hex <code>fill</code> on the Toaster or on one toast. Tastie picks black or white text for contrast. To give each kind its own color, see the <a href="/studio/#theme">Theme tool</a>, which exports a small wrapper.</p></div></details>
+        <details><summary>How do I keep toasts out from under my header?</summary><div><p>Use <code>offset</code>, such as <code>offset={{ top: 80 }}</code>. See <a href="#offset">Offset</a>.</p></div></details>
+        <details><summary>Does Tastie need a CSS import?</summary><div><p>No. It injects its styles from JavaScript the first time the Toaster renders.</p></div></details>
+        <details><summary>Is there a vanilla JavaScript or Vue version?</summary><div><p>No. Tastie is a React package and needs React 18 or later.</p></div></details>
+      </div>
+    </section>
+
+    <section id="troubleshooting" class="doc-page" aria-labelledby="troubleshooting-title">
+      <p class="kicker">Help</p>
+      <h1 id="troubleshooting-title" tabindex="-1">Troubleshooting</h1>
+      <p class="docs-lede">Fixes for the problems people hit most.</p>
+
+      <h2>No toast appears</h2>
+      <ul><li>Render exactly one <code>&lt;Toaster /&gt;</code>, and make sure it's mounted before you call <code>tastie</code>.</li><li>In Next.js, the call must run on the client: in an event handler or <code>useEffect</code>, not during server rendering.</li><li>Check that nothing with <code>overflow: hidden</code>, <code>transform</code> or <code>contain</code> wraps the Toaster. Those make the toast position against that element instead of the window.</li></ul>
+      <h2>The toast is hidden under my header or tab bar</h2>
+      <p>Set <code>offset</code> for that side, such as <code>offset={{ top: 80 }}</code>. A toast's own <code>offset</code> wins over the Toaster's.</p>
+      <h2>It sits under the notch or home bar</h2>
+      <p>Add <code>viewport-fit=cover</code> to your viewport meta tag. Tastie adds the safe area to the offset only when the page extends under it.</p>
+      <h2>No sound</h2>
+      <p>The first sound needs a click, tap or key press on the page first. After that, check <code>sound</code>, <code>volume</code> and the device's mute switch.</p>
+      <h2><code>update</code>, <code>progress</code> or <code>settle</code> returns <code>false</code></h2>
+      <p>That toast was replaced, dismissed or already settled. Stop reporting to it: late events from an old upload must never bring it back.</p>
+      <h2>A repeat shows ×2 instead of a new toast</h2>
+      <p>Same type, title, message and action count as a repeat. Change the title or message to show a separate toast.</p>
+      <h2>My fill color is ignored</h2>
+      <p><code>fill</code> takes <code>#rgb</code> or <code>#rrggbb</code>. Other values, such as <code>red</code> or <code>rgb()</code>, fall back to <code>#1b1b1b</code>.</p>
+      <h2>TypeScript can't find the types</h2>
+      <p>They ship with the package as <code>index.d.ts</code>. Import from <code>"tastie"</code>, not a file path, and import <code>TastieOptions</code> or <code>ToasterProps</code> as types.</p>
+    </section>
+
+    <section id="support" class="doc-page" aria-labelledby="support-title">
+      <p class="kicker">Help</p>
+      <h1 id="support-title" tabindex="-1">Browser support</h1>
+      <p class="docs-lede">What Tastie asks of the browser, and what happens when a feature is missing.</p>
+<div class="docs-table " role="region" aria-label="Browser features" tabindex="0"><table><thead><tr><th scope="col">Feature</th><th scope="col">Used for</th><th scope="col">If it's missing</th></tr></thead><tbody><tr><td>React 18 or later</td><td>Rendering the Toaster</td><td>Tastie doesn't run.</td></tr><tr><td>Web Audio API</td><td>Sound cues</td><td>Toasts work, silently.</td></tr><tr><td>Vibration API</td><td>Haptics on Android</td><td>No vibration. iOS 18+ Safari gets one system tap instead.</td></tr><tr><td>CSS <code>linear()</code> easing</td><td>The spring</td><td>A plain ease-out curve is used.</td></tr><tr><td><code>env(safe-area-inset-*)</code></td><td>Clearing the notch and home bar</td><td>The offset alone applies.</td></tr><tr><td><code>prefers-reduced-motion</code></td><td>Swapping movement for fades</td><td>Full motion.</td></tr><tr><td><code>color-mix()</code> and <code>:has()</code></td><td>Icon shading and layout details</td><td>Not tested. Check your oldest supported browser.</td></tr></tbody></table></div>
+      <p>No browser versions are listed here because none have been tested systematically yet. If something looks wrong in a browser you support, <a href="https://github.com/Joshuasoco/tastie/issues/new" rel="noopener">open an issue</a> with the browser and version.</p>
+    </section>
+
+    <section id="compare" class="doc-page" aria-labelledby="compare-title">
+      <p class="kicker">Compare</p>
+      <h1 id="compare-title" tabindex="-1">Comparison</h1>
+      <p class="docs-lede">How Tastie 0.4.0 lines up with three popular toast libraries, from each package's own types, README and bundle.</p>
+<div class="docs-table matrix" role="region" aria-label="Toast libraries compared" tabindex="0"><table><caption>Sizes measured December 15, 2026 the same way for each package: esbuild 0.28.1 with React external and runtime dependencies bundled, then <code>gzip -9 -n</code>. “Not stated” means the types allow it, but neither the types nor the package README says how it behaves. “Not found”: React Toastify’s bundle has no reduced-motion media query. “Partly”: React Hot Toast keeps a limit in its store with no prop to set it, exposes pause handlers without binding them to hover, and themes icon colors only. Sonner has dismiss and auto-close callbacks, but none for showing. Tastie takes any hex fill but has no theme option.</caption><thead><tr><th scope="col"><span class="sr-only">Feature</span></th><th scope="col">Tastie<small>0.4.0</small></th><th scope="col">Sonner<small>2.0.8</small></th><th scope="col">React Hot Toast<small>2.6.1</small></th><th scope="col">React Toastify<small>11.2.0</small></th></tr></thead><tbody><tr><th scope="row">Gzipped size</th><td>12,094 B</td><td>9,776 B</td><td>4,805 B</td><td>9,851 B</td></tr><tr><th scope="row">Minified size</th><td>34,388 B</td><td>34,704 B</td><td>11,849 B</td><td>34,856 B</td></tr><tr><th scope="row">Runtime dependencies</th><td>None</td><td>None</td><td>goober</td><td>clsx</td></tr><tr><th scope="row">Promise helper</th><td><span class="cell-y">Yes</span></td><td><span class="cell-y">Yes</span></td><td><span class="cell-y">Yes</span></td><td><span class="cell-y">Yes</span></td></tr><tr><th scope="row">Update a live toast</th><td><span class="cell-y">Yes</span></td><td><span class="cell-u">Not stated</span></td><td><span class="cell-u">Not stated</span></td><td><span class="cell-y">Yes</span></td></tr><tr><th scope="row">Measured progress</th><td><span class="cell-y">Yes</span></td><td><span class="cell-n">No</span></td><td><span class="cell-n">No</span></td><td><span class="cell-y">Yes</span></td></tr><tr><th scope="row">Action button</th><td><span class="cell-y">Yes</span> (one)</td><td><span class="cell-y">Yes</span> (two)</td><td><span class="cell-n">No</span></td><td><span class="cell-n">No</span></td></tr><tr><th scope="row">Several toasts at once</th><td><span class="cell-n">No</span></td><td><span class="cell-y">Yes</span></td><td><span class="cell-y">Yes</span></td><td><span class="cell-y">Yes</span></td></tr><tr><th scope="row">Visible limit or queue</th><td><span class="cell-n">No</span></td><td><span class="cell-y">Yes</span></td><td><span class="cell-p">Partly</span></td><td><span class="cell-y">Yes</span></td></tr><tr><th scope="row">Custom icon (React node)</th><td><span class="cell-n">No</span></td><td><span class="cell-y">Yes</span></td><td><span class="cell-y">Yes</span></td><td><span class="cell-y">Yes</span></td></tr><tr><th scope="row">Custom content or headless</th><td><span class="cell-n">No</span></td><td><span class="cell-y">Yes</span></td><td><span class="cell-y">Yes</span></td><td><span class="cell-y">Yes</span></td></tr><tr><th scope="row">Swipe to dismiss</th><td><span class="cell-y">Yes</span></td><td><span class="cell-y">Yes</span></td><td><span class="cell-n">No</span></td><td><span class="cell-y">Yes</span></td></tr><tr><th scope="row">Pause on hover</th><td><span class="cell-y">Yes</span></td><td><span class="cell-u">Not stated</span></td><td><span class="cell-p">Partly</span></td><td><span class="cell-y">Yes</span></td></tr><tr><th scope="row">Light, dark or system theme</th><td><span class="cell-p">Partly</span> (any hex fill)</td><td><span class="cell-y">Yes</span></td><td><span class="cell-p">Partly</span></td><td><span class="cell-y">Yes</span></td></tr><tr><th scope="row">className and style</th><td><span class="cell-n">No</span></td><td><span class="cell-y">Yes</span></td><td><span class="cell-y">Yes</span></td><td><span class="cell-y">Yes</span></td></tr><tr><th scope="row">Right-to-left option</th><td><span class="cell-n">No</span></td><td><span class="cell-y">Yes</span></td><td><span class="cell-n">No</span></td><td><span class="cell-y">Yes</span></td></tr><tr><th scope="row">Lifecycle callbacks</th><td><span class="cell-n">No</span></td><td><span class="cell-p">Partly</span></td><td><span class="cell-n">No</span></td><td><span class="cell-y">Yes</span></td></tr><tr><th scope="row">Offset option</th><td><span class="cell-y">Yes</span></td><td><span class="cell-y">Yes</span></td><td><span class="cell-n">No</span></td><td><span class="cell-n">No</span></td></tr><tr><th scope="row">Built-in sound</th><td><span class="cell-y">Yes</span></td><td><span class="cell-n">No</span></td><td><span class="cell-n">No</span></td><td><span class="cell-n">No</span></td></tr><tr><th scope="row">Haptics</th><td><span class="cell-y">Yes</span></td><td><span class="cell-n">No</span></td><td><span class="cell-n">No</span></td><td><span class="cell-n">No</span></td></tr><tr><th scope="row">Status region</th><td><code>role="status"</code></td><td><code>aria-live="polite"</code></td><td><code>role="status"</code>, polite</td><td><code>role="alert"</code> by default</td></tr><tr><th scope="row">Reduced motion</th><td><span class="cell-y">Yes</span></td><td><span class="cell-y">Yes</span></td><td><span class="cell-y">Yes</span></td><td><span class="cell-n">Not found</span></td></tr></tbody></table></div>
+      <h2>When to pick Tastie</h2>
+      <p>When one clear toast at a time is what you want, and sound, haptics and a toast that morphs from loading to done are part of the feel. Pick another library if you need several toasts stacked, custom React content, or class-based styling today.</p>
+      <p>Moving over? See the guides for <a href="#from-sonner">Sonner</a>, <a href="#from-hot-toast">React Hot Toast</a> and <a href="#from-toastify">React Toastify</a>.</p>
+    </section>
+
+    <section id="from-sonner" class="doc-page" aria-labelledby="from-sonner-title">
+      <p class="kicker">Migrate</p>
+      <h1 id="from-sonner-title" tabindex="-1">From Sonner</h1>
+      <p class="docs-lede">Most calls map one to one. Here's what changes.</p>
+
+      <h2>Before and after</h2>
+      <div class="code"><pre aria-label="Sonner"><code>import { Toaster, toast } from "sonner";
+
+&lt;Toaster position="bottom-right" /&gt;
+
+toast.success("Saved", { description: "Version 12 is live." });
+toast("Event created", { action: { label: "Undo", onClick: () =&gt; undo() } });
+toast.promise(save(), { loading: "Saving", success: "Saved", error: "Save failed" });</code></pre></div>
+      <div class="code"><pre aria-label="Tastie"><code>import { Toaster, tastie } from "tastie";
+
+&lt;Toaster position="bottom-right" /&gt;
+
+tastie.success({ title: "Saved", message: "Version 12 is live." });
+tastie.info({ title: "Event created", action: { label: "Undo", onClick: () =&gt; undo() } });
+tastie.promise(save(), { loading: "Saving", success: "Saved", error: "Save failed" });</code></pre></div>
+      <h2>Mapping</h2>
+<div class="docs-table " role="region" aria-label="Sonner to Tastie" tabindex="0"><table><thead><tr><th scope="col">Sonner</th><th scope="col">Tastie</th></tr></thead><tbody><tr><td><code>toast(message)</code>, <code>toast.message</code></td><td><code>tastie.info(title)</code>. There's no neutral type; info plays the message chime.</td></tr><tr><td><code>toast.success</code>, <code>error</code>, <code>warning</code>, <code>info</code>, <code>loading</code></td><td>Same names on <code>tastie</code>.</td></tr><tr><td><code>description</code></td><td><code>message</code>, a string.</td></tr><tr><td><code>duration: Infinity</code></td><td><code>duration: null</code></td></tr><tr><td><code>action: { label, onClick }</code></td><td>The same shape, with a string label. <code>onClick</code> gets no event.</td></tr><tr><td><code>cancel</code></td><td>No equivalent. A toast has one action.</td></tr><tr><td><code>toast.promise(fn, …)</code></td><td><code>tastie.promise(fn(), …)</code>: pass the promise, not a function. It returns the result directly, so there's no <code>.unwrap()</code>.</td></tr><tr><td><code>toast(…, { id })</code> to change a toast</td><td><code>tastie.update(id, patch)</code> with the ID Tastie returned.</td></tr><tr><td><code>richColors</code>, <code>theme</code></td><td><code>fill</code> on the Toaster or a toast.</td></tr><tr><td><code>toast.custom</code>, <code>onDismiss</code>, <code>onAutoClose</code></td><td>No equivalent.</td></tr></tbody></table></div>
+      <p>Sonner stacks toasts; Tastie shows one and replaces it. If your app fires several in a row, consider one toast that you <a href="#updates">update</a>.</p>
+    </section>
+
+    <section id="from-hot-toast" class="doc-page" aria-labelledby="from-hot-toast-title">
+      <p class="kicker">Migrate</p>
+      <h1 id="from-hot-toast-title" tabindex="-1">From React Hot Toast</h1>
+      <p class="docs-lede">Most calls map one to one. Here's what changes.</p>
+
+      <h2>Before and after</h2>
+      <div class="code"><pre aria-label="React Hot Toast"><code>import toast, { Toaster } from "react-hot-toast";
+
+&lt;Toaster position="top-center" toastOptions={{ duration: 5000 }} /&gt;
+
+const id = toast.loading("Uploading");
+toast.success("Uploaded", { id });
+toast.promise(save(), { loading: "Saving", success: "Saved", error: "Save failed" });</code></pre></div>
+      <div class="code"><pre aria-label="Tastie"><code>import { Toaster, tastie } from "tastie";
+
+&lt;Toaster position="top-center" duration={5000} /&gt;
+
+const id = tastie.loading("Uploading");
+tastie.settle(id, "success", "Uploaded");
+tastie.promise(save(), { loading: "Saving", success: "Saved", error: "Save failed" });</code></pre></div>
+      <h2>Mapping</h2>
+<div class="docs-table " role="region" aria-label="React Hot Toast to Tastie" tabindex="0"><table><thead><tr><th scope="col">React Hot Toast</th><th scope="col">Tastie</th></tr></thead><tbody><tr><td><code>import toast from "react-hot-toast"</code></td><td><code>import { tastie } from "tastie"</code></td></tr><tr><td><code>toast(message)</code></td><td><code>tastie.info(title)</code></td></tr><tr><td><code>toast.success</code>, <code>error</code>, <code>loading</code></td><td>Same names, plus <code>warning</code> and <code>info</code>.</td></tr><tr><td><code>toast.success(msg, { id })</code> after <code>loading</code></td><td><code>tastie.settle(id, "success", msg)</code></td></tr><tr><td><code>toastOptions={{ duration }}</code></td><td><code>duration</code> on the Toaster.</td></tr><tr><td><code>duration: Infinity</code></td><td><code>duration: null</code></td></tr><tr><td><code>toast.dismiss(id)</code></td><td><code>tastie.dismiss(id)</code>. IDs are numbers.</td></tr><tr><td><code>icon</code>, <code>iconTheme</code>, <code>style</code>, <code>className</code></td><td><code>fill</code> and <code>iconStyle</code>. No custom icon node.</td></tr><tr><td><code>containerStyle</code> to move toasts</td><td><code>offset</code></td></tr><tr><td><code>toast.custom</code>, <code>useToaster</code></td><td>No equivalent.</td></tr></tbody></table></div>
+    </section>
+
+    <section id="from-toastify" class="doc-page" aria-labelledby="from-toastify-title">
+      <p class="kicker">Migrate</p>
+      <h1 id="from-toastify-title" tabindex="-1">From React Toastify</h1>
+      <p class="docs-lede">Most calls map one to one. Here's what changes.</p>
+
+      <h2>Before and after</h2>
+      <div class="code"><pre aria-label="React Toastify"><code>import { ToastContainer, toast } from "react-toastify";
+
+&lt;ToastContainer position="top-right" autoClose={5000} /&gt;
+
+const id = toast.loading("Uploading");
+toast.update(id, { progress: 0.4 });
+toast.update(id, { render: "Uploaded", type: "success", isLoading: false, autoClose: 3000 });
+toast.promise(save(), { pending: "Saving", success: "Saved", error: "Save failed" });</code></pre></div>
+      <div class="code"><pre aria-label="Tastie"><code>import { Toaster, tastie } from "tastie";
+
+&lt;Toaster position="top-right" duration={5000} /&gt;
+
+const id = tastie.loading("Uploading");
+tastie.progress(id, 40);
+tastie.settle(id, "success", { title: "Uploaded", duration: 3000 });
+tastie.promise(save(), { loading: "Saving", success: "Saved", error: "Save failed" });</code></pre></div>
+      <h2>Mapping</h2>
+<div class="docs-table " role="region" aria-label="React Toastify to Tastie" tabindex="0"><table><thead><tr><th scope="col">React Toastify</th><th scope="col">Tastie</th></tr></thead><tbody><tr><td><code>&lt;ToastContainer /&gt;</code></td><td><code>&lt;Toaster /&gt;</code></td></tr><tr><td><code>autoClose={5000}</code>, <code>autoClose={false}</code></td><td><code>duration={5000}</code>, <code>duration={null}</code></td></tr><tr><td><code>toast.warn</code>, <code>toast.warning</code></td><td><code>tastie.warning</code></td></tr><tr><td><code>toast(content)</code></td><td><code>tastie.info(title)</code></td></tr><tr><td><code>toast.promise(p, { pending, … })</code></td><td><code>tastie.promise(p, { loading, … })</code></td></tr><tr><td><code>toast.update(id, { progress: 0.4 })</code></td><td><code>tastie.progress(id, 40)</code>: 0 to 100, not 0 to 1.</td></tr><tr><td><code>toast.update</code> to finish loading</td><td><code>tastie.settle(id, kind, input)</code></td></tr><tr><td><code>toast.update</code> to change text</td><td><code>tastie.update(id, { title })</code></td></tr><tr><td><code>theme</code></td><td><code>fill</code></td></tr><tr><td><code>pauseOnHover</code>, <code>draggable</code></td><td>Always on: hover and focus pause, and touch can swipe.</td></tr><tr><td><code>limit</code>, <code>onOpen</code>, <code>onClose</code>, <code>toast.onChange</code></td><td>No equivalent. Tastie shows one toast at a time.</td></tr></tbody></table></div>
+    </section>
+
+    <section id="proposals" class="doc-page" aria-labelledby="proposals-title">
+      <p class="kicker">Next</p>
+      <h1 id="proposals-title" tabindex="-1">Proposals</h1>
+      <p class="docs-lede">Ideas for future versions. None of this is in 0.4.0, and the shapes below may change or never ship.</p>
+
+      <p class="callout proposal"><strong>Not released.</strong> The code on this page doesn't run against any published version, so it has no copy buttons. For what works today, see <a href="#tastie">tastie</a> and <a href="#toaster">Toaster</a>.</p>
+      <h2 id="p-stacking">Stacking</h2>
+      <p>Show a few toasts at once, newest on top, collapsing older ones.</p>
+      <div class="proposal-code"><div class="code" data-nocopy><pre aria-label="Proposal, not in 0.4.0"><code>&lt;Toaster stack={3} /&gt;</code></pre></div></div>
+      <p><strong>Today:</strong> One toast at a time. Repeats show a count, and <code>update</code> changes the live toast.</p>
+      <h2 id="p-queue">Queue limits</h2>
+      <p>Let a burst wait its turn instead of replacing what's on screen.</p>
+      <div class="proposal-code"><div class="code" data-nocopy><pre aria-label="Proposal, not in 0.4.0"><code>&lt;Toaster overflow="queue" queueLimit={5} /&gt;</code></pre></div></div>
+      <p><strong>Today:</strong> The newest toast replaces the current one.</p>
+      <h2 id="p-icons">Custom React icons</h2>
+      <p>Pass any icon component in place of the status glyph.</p>
+      <div class="proposal-code"><div class="code" data-nocopy><pre aria-label="Proposal, not in 0.4.0"><code>tastie.success({ title: "Shipped", icon: &lt;RocketIcon /&gt; });</code></pre></div></div>
+      <p><strong>Today:</strong> <code>iconStyle</code> picks one of 11 drawn styles, and <code>icon: "bell"</code> swaps in a bell.</p>
+      <h2 id="p-jsx">Custom JSX</h2>
+      <p>Render your own content inside the toast's shape and motion.</p>
+      <div class="proposal-code"><div class="code" data-nocopy><pre aria-label="Proposal, not in 0.4.0"><code>tastie.custom(id =&gt; &lt;InviteCard onAccept={() =&gt; tastie.dismiss(id)} /&gt;);</code></pre></div></div>
+      <p><strong>Today:</strong> <code>title</code> and <code>message</code> are strings.</p>
+      <h2 id="p-theming">Theming</h2>
+      <p>Light, dark and system themes, and a fill per kind.</p>
+      <div class="proposal-code"><div class="code" data-nocopy><pre aria-label="Proposal, not in 0.4.0"><code>&lt;Toaster theme="system" fills={{ success: "#0b6b3a", error: "#8f1d2c" }} /&gt;</code></pre></div></div>
+      <p><strong>Today:</strong> <code>fill</code> per Toaster or per toast. The <a href="/studio/#theme">Theme tool</a> exports a wrapper that sets a fill per kind with today's API.</p>
+      <h2 id="p-countdown">Countdown bar</h2>
+      <p>A thin bar that drains with the time left, as an alternative to the ring.</p>
+      <div class="proposal-code"><div class="code" data-nocopy><pre aria-label="Proposal, not in 0.4.0"><code>&lt;Toaster timer="bar" /&gt;</code></pre></div></div>
+      <p><strong>Today:</strong> 0.4.0 draws a countdown ring around the icon. The unreleased working copy removes it.</p>
+      <h2 id="p-audio">Custom audio</h2>
+      <p>Swap a cue for your own notes or an audio file.</p>
+      <div class="proposal-code"><div class="code" data-nocopy><pre aria-label="Proposal, not in 0.4.0"><code>&lt;Toaster cues={{ success: "/sounds/ding.mp3" }} /&gt;</code></pre></div></div>
+      <p><strong>Today:</strong> Set <code>sound: false</code> and play your own. The <a href="/studio/#sound">Sound tool</a> exports a Web Audio function for that.</p>
+      <h2 id="p-actions">Multiple actions</h2>
+      <p>Two buttons, such as Undo and View.</p>
+      <div class="proposal-code"><div class="code" data-nocopy><pre aria-label="Proposal, not in 0.4.0"><code>tastie.info({
+  title: "Archived",
+  actions: [
+    { label: "Undo", onClick: undo },
+    { label: "View", onClick: view },
+  ],
+});</code></pre></div></div>
+      <p><strong>Today:</strong> One <code>action</code> per toast.</p>
+      <h2 id="p-avatars">Avatars</h2>
+      <p>A person's photo in place of the icon, for messages and mentions.</p>
+      <div class="proposal-code"><div class="code" data-nocopy><pre aria-label="Proposal, not in 0.4.0"><code>tastie.info({ title: "Maya replied", avatar: "/maya.jpg" });</code></pre></div></div>
+      <p><strong>Today:</strong> <code>icon: "bell"</code> marks a notification.</p>
+      <h2 id="p-presets">Animation presets</h2>
+      <p>Named motion presets, from snappy to gentle.</p>
+      <div class="proposal-code"><div class="code" data-nocopy><pre aria-label="Proposal, not in 0.4.0"><code>&lt;Toaster motion="gentle" /&gt;</code></pre></div></div>
+      <p><strong>Today:</strong> One spring, swapped for fades with Reduce Motion on. The <a href="/studio/#motion">Motion tool</a> explores alternatives.</p>
+      <h2 id="p-styling">className, style and CSS variables</h2>
+      <p>Documented hooks for styling without forking.</p>
+      <div class="proposal-code"><div class="code" data-nocopy><pre aria-label="Proposal, not in 0.4.0"><code>&lt;Toaster className="toasts" style={{ "--tastie-radius": "14px" }} /&gt;</code></pre></div></div>
+      <p><strong>Today:</strong> <code>fill</code>, <code>iconStyle</code> and <code>offset</code>. Tastie's internal class names aren't a stable API.</p>
+      <h2 id="p-rtl">Right-to-left</h2>
+      <p>Mirror the layout and the swipe for right-to-left languages.</p>
+      <div class="proposal-code"><div class="code" data-nocopy><pre aria-label="Proposal, not in 0.4.0"><code>&lt;Toaster dir="rtl" /&gt;</code></pre></div></div>
+      <p><strong>Today:</strong> There's no direction option.</p>
+      <h2 id="p-callbacks">Lifecycle callbacks</h2>
+      <p>Know when a toast shows, closes and why.</p>
+      <div class="proposal-code"><div class="code" data-nocopy><pre aria-label="Proposal, not in 0.4.0"><code>tastie.success({ title: "Saved", onDismiss: reason =&gt; log(reason) });</code></pre></div></div>
+      <p><strong>Today:</strong> <code>action.onClick</code>, and <code>update</code>, <code>progress</code> and <code>settle</code> return <code>false</code> once the toast is gone.</p>
+      <h2 id="p-headless">Headless mode</h2>
+      <p>Tastie's queue, timers and sounds with your own markup.</p>
+      <div class="proposal-code"><div class="code" data-nocopy><pre aria-label="Proposal, not in 0.4.0"><code>const { toast, pause, dismiss } = useTastie();</code></pre></div></div>
+      <p><strong>Today:</strong> No headless export.</p>
+      <p>Have a use for one of these? <a href="https://github.com/Joshuasoco/tastie/issues/new" rel="noopener">Open an issue</a> and describe it.</p>
+    </section>
+
   </div>
 </main>
 
 <footer class="footer">
-  <span>Tastie by Joshua Co</span>
-  <span>MIT License</span>
+  <span>Tastie by Joshua Co · MIT License</span>
+  <nav aria-label="More">
+    <a href="/docs/">Docs</a>
+    <a href="/changelog/">Changelog</a>
+    <a href="/llms.txt">llms.txt</a>
+    <a href="https://www.npmjs.com/package/tastie" rel="noopener">npm</a>
+    <a href="https://github.com/Joshuasoco/tastie" rel="noopener">GitHub</a>
+  </nav>
 </footer>
 
 <p id="announce" class="sr-only" aria-live="polite"></p>
-
-<script>
-  // Mark the open page in the sidebar. A page picked from a link starts at the top, with focus on its heading.
-  const links = [...document.querySelectorAll(".docs-side a")];
-  function mark() {
-    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    const page = target?.classList.contains("doc-page") ? target : document.querySelector(".doc-page");
-    links.forEach(link => link.toggleAttribute("aria-current", link.hash === "#" + page.id));
-    return page;
-  }
-  addEventListener("hashchange", () => {
-    const page = mark();
-    scrollTo(0, 0);
-    page.querySelector("h1").focus({ preventScroll: true });
-  });
-  mark();
-
-  // Like the homepage snippet's highlighting: comments, strings, keywords, calls and the JSX tag.
-  const tokens = /(\/\/.*)|("[^"]*"|`[^`]*`)|\b(const|let|await|async|import|from|export|default|function|return|if|null|true|false)\b|(\w+)(?=\()|\b(Toaster)\b/g;
-  const escape = text => text.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-  function paint(code) {
-    code.innerHTML = escape(code.textContent).replace(tokens, (m, c, s, k) => `<span class="${c ? "c" : s ? "s" : k ? "k" : "f"}">${m}</span>`);
-  }
-  // Every code block: highlighted, reachable by keyboard when it scrolls, and with a copy button.
-  for (const code of document.querySelectorAll(".docs .code code")) {
-    paint(code);
-    const block = code.closest(".code");
-    const pre = code.parentElement;
-    pre.tabIndex = 0;
-    pre.setAttribute("aria-label", "Code");
-    const copy = document.createElement("button");
-    copy.type = "button";
-    copy.className = "code-copy";
-    copy.setAttribute("aria-label", "Copy code");
-    copy.innerHTML = '<span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span>';
-    block.append(copy);
-  }
-  const announce = document.getElementById("announce");
-  document.addEventListener("click", async event => {
-    const copy = event.target.closest(".code-copy");
-    if (!copy) return;
-    try {
-      await navigator.clipboard.writeText(copy.closest(".code").querySelector("code").textContent);
-    } catch {
-      announce.textContent = "Copy blocked. Select the text instead.";
-      return;
-    }
-    copy.classList.add("is-copied");
-    announce.textContent = "Copied to clipboard";
-    clearTimeout(copy.copyTimer);
-    copy.copyTimer = setTimeout(() => { copy.classList.remove("is-copied"); announce.textContent = ""; }, 1400);
-  });
-
-  // Preview/Code tabs: ARIA tabs with arrow keys, Home and End.
-  document.querySelectorAll(".demo-box").forEach((box, n) => {
-    const tabs = [...box.querySelectorAll('[role="tab"]')];
-    const panels = [...box.querySelectorAll('[role="tabpanel"]')];
-    tabs.forEach((tab, i) => {
-      tab.id = `tab-${n}-${i}`;
-      panels[i].id = `panel-${n}-${i}`;
-      tab.setAttribute("aria-controls", panels[i].id);
-      panels[i].setAttribute("aria-labelledby", tab.id);
-    });
-    const select = tab => tabs.forEach((t, i) => {
-      t.setAttribute("aria-selected", t === tab);
-      t.tabIndex = t === tab ? 0 : -1;
-      panels[i].hidden = t !== tab;
-    });
-    select(tabs[0]);
-    box.querySelector('[role="tablist"]').addEventListener("click", event => {
-      const tab = event.target.closest('[role="tab"]');
-      if (tab) select(tab);
-    });
-    box.querySelector('[role="tablist"]').addEventListener("keydown", event => {
-      const at = tabs.indexOf(document.activeElement);
-      const next = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[event.key];
-      if (next === undefined || at < 0) return;
-      event.preventDefault();
-      const tab = tabs[(next + tabs.length) % tabs.length];
-      select(tab);
-      tab.focus();
-    });
-  });
-</script>
-<script type="module">
-  // One Toaster for the page, and the demo buttons. Only buttons inside a demo stage count, so a click on a toast
-  // (which carries its own data-position) never runs a demo.
-  import { createElement } from "react";
-  import { createRoot } from "react-dom/client";
-  import { tastie, Toaster } from "/tastie/index.js";
-  import { iconStyles, statusIcon } from "/tastie/icons.js";
-
-  const root = createRoot(document.body.appendChild(document.createElement("div")));
-  const settings = { position: "top-right", iconStyle: "classic", icon: "status" };
-  // offset clears the floating nav (12px down, 56px tall).
-  const mount = () => root.render(createElement(Toaster, { ...settings, offset: { top: 84 } }));
-  mount();
-
-  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const runs = {
-    success: () => tastie.success({ title: "Changes saved", message: "Version 12 of Q4 Launch is now visible to everyone." }),
-    error: () => tastie.error({ title: "Payment declined", message: "Your bank declined the $48.00 charge." }),
-    warning: () => tastie.warning({ title: "Storage almost full", message: "You've used 9.6 of 10 GB." }),
-    info: () => tastie.info({ title: "3 new comments", message: "Maya left feedback on hero-v4.fig." }),
-    action: () => tastie.info({
-      title: "File moved to Trash", message: "press-kit.zip stays in Trash for 30 days.", cue: "delete", duration: null,
-      action: { label: "Undo", onClick: () => tastie.success({ title: "File restored", cue: "restored" }) },
-    }),
-    promise: () => tastie.promise(wait(1800).then(() => ({ url: "acme.site" })), {
-      loading: "Publishing site",
-      success: site => ({ title: "Site is live", message: `Deployed to ${site.url}.` }),
-      error: "Publish failed",
-    }),
-    corner: () => tastie.info({ title: "Copied", message: "Just this toast sits at bottom-left.", position: "bottom-left" }),
-    update: () => {
-      const id = tastie.info({ title: "1 new message", duration: null });
-      let count = 1;
-      const timer = setInterval(() => {
-        count++;
-        const live = tastie.update(id, { title: `${count} new messages`, message: "Maya, Sam and Priya are typing.", ...(count === 3 && { duration: 4000 }) });
-        if (!live || count === 3) clearInterval(timer);
-      }, 1000);
-    },
-    bell: button => {
-      settings.icon = settings.icon === "bell" ? "status" : "bell";
-      button.setAttribute("aria-pressed", settings.icon === "bell");
-      showIcons();
-    },
-  };
-
-  // Icon styles: one button per style, each showing its own icon.
-  const names = { classic: "Classic", linear: "Linear", bold: "Bold", duo: "Duo Color", fill: "Fill", gestalt: "Gestalt", "3d": "3D", skeuomorphic: "Skeuomorphic", clay: "Clay", illustrated: "Illustrated", glassy: "Glassy" };
-  const iconRoot = createRoot(document.getElementById("icon-styles"));
-  function showIcons() {
-    iconRoot.render(iconStyles.map(style => createElement("button", {
-      key: style, type: "button", className: "demo icon-demo" + (settings.iconStyle === style ? " is-active" : ""), "aria-pressed": settings.iconStyle === style,
-      "data-icon-style": style,
-    }, createElement("span", { className: "tastie-signal", "data-icon": style, "aria-hidden": true, style: { "--signal": "#268157", "--toast-fill": "#ffffff", "--toast-ink": "#000" } },
-      statusIcon(settings.icon === "bell" ? "bell" : "success", style)), names[style])));
-    const props = [settings.iconStyle !== "classic" && `iconStyle="${settings.iconStyle}"`, settings.icon === "bell" && 'icon="bell"'].filter(Boolean);
-    const code = document.getElementById("icon-code");
-    code.textContent = `<Toaster${props.map(p => " " + p).join("")} />`;
-    paint(code);
-  }
-  showIcons();
-
-  document.addEventListener("click", event => {
-    const stage = event.target.closest(".demo-stage");
-    if (!stage) return;
-    const run = event.target.closest("[data-run]");
-    if (run) {
-      runs[run.dataset.run](run);
-      if (run.dataset.run !== "bell") return;
-      settings.icon === "bell" ? tastie.info({ title: "New message", message: "Maya: the hero copy looks great.", icon: "bell" }) : tastie.success("Back to status icons");
-      mount();
-      return;
-    }
-    const style = event.target.closest("[data-icon-style]");
-    if (style) {
-      settings.iconStyle = style.dataset.iconStyle;
-      showIcons();
-      mount();
-      tastie.success({ title: names[settings.iconStyle] + " icons", message: `iconStyle="${settings.iconStyle}"` });
-      return;
-    }
-    const spot = event.target.closest("[data-place]");
-    if (spot) {
-      settings.position = spot.dataset.place;
-      stage.querySelectorAll("[data-place]").forEach(b => { b.classList.toggle("is-active", b === spot); b.setAttribute("aria-pressed", b === spot); });
-      const code = document.getElementById("position-code");
-      code.textContent = `<Toaster position="${settings.position}" />\n\n// Just this toast, wherever the Toaster puts the rest:\ntastie.info({ title: "Copied", position: "bottom-left" });`;
-      paint(code);
-      mount();
-      tastie.info({ title: "Toast at " + settings.position.replace("-", " "), message: `Set position="${settings.position}" on the Toaster to put every toast here.` });
-    }
-  });
-</script>
+<script type="module" src="/docs.js"></script>
 </body>
 </html>

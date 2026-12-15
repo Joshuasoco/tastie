@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Source for outputs/site/og.png. Render: node work/render-og.cjs (needs the site served on :48717). -->
+<html lang="en" data-theme="light" data-wallpaper="aurora">
+<head>
+<meta charset="utf-8">
+<script type="importmap">
+{ "imports": {
+  "react": "https://esm.sh/react@18.3.1",
+  "react-dom": "https://esm.sh/react-dom@18.3.1?deps=react@18.3.1",
+  "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
+  "htm": "https://esm.sh/htm@3.1.1"
+} }
+</script>
+<link rel="stylesheet" href="/styles.css">
+<style>
+  html, body { width: 1200px; height: 630px; margin: 0; overflow: hidden; }
+  .card { position: relative; display: grid; grid-template-columns: 1fr 520px; align-items: center; gap: 48px; height: 100%; padding: 0 72px; box-sizing: border-box; }
+  .brand { display: flex; align-items: center; gap: 12px; font: 700 30px var(--sans); letter-spacing: -.03em; margin-bottom: 36px; }
+  .brand img { width: 52px; height: auto; }
+  h1 { margin: 0; font: 700 104px/.95 var(--sans); letter-spacing: -.05em; }
+  h1 em { display: block; font-style: normal; color: var(--tint-text); }
+  .lede { margin: 28px 0 0; font-size: 26px; line-height: 1.35; color: var(--label-2); max-width: 30ch; }
+  .stage { padding: 14px; border-radius: 40px; }
+  .screen { height: 300px; border-radius: 28px; zoom: 1.3; }
+  .cmd { position: absolute; left: 72px; bottom: 56px; height: 52px; font-size: 20px; }
+</style>
+</head>
+<body>
+<div class="wallpaper" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="card">
+  <div>
+    <div class="brand"><img src="/logo.png" alt="">tastie</div>
+    <h1>Toasts with <em>crunch.</em></h1>
+    <p class="lede">Spring-loaded React toasts that morph and play a tiny sound.</p>
+  </div>
+  <div class="stage glass"><div class="screen toast-frame" id="screen"></div></div>
+</div>
+<script type="module">
+  import { tastie, mountToaster } from "/kit.js";
+  mountToaster("og", document.getElementById("screen"), { position: "top-center", offset: 28, sound: false });
+  setTimeout(() => tastie.success({ title: "Changes saved", message: "Version 12 is now visible to everyone." }), 100);
+</script>
+</body>
+</html>

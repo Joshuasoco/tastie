@@ -4,8 +4,8 @@
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
-const { chromium } = require("/Users/joshuaco/.npm/_npx/31e32ef8478fbf80/node_modules/playwright");
-const { build } = require("/Users/joshuaco/.npm/_npx/c943b712072b77c4/node_modules/esbuild");
+const { chromium } = require("playwright");
+const { build } = require("esbuild");
 const modules = path.resolve("work/tastie-consumer/node_modules");
 
 function fakeVisibility() {
@@ -27,14 +27,14 @@ async function bundle(code) {
 }
 
 // Duration is 3000 ms everywhere.
-async function scenario(page, name, { show, toast, inside, away }) {
+async function scenario(page, name, { show, toast, inside, away, hover = toast }) {
   const visible = async () => (await page.locator(toast).count()) > 0 && page.locator(toast).first().isVisible();
   const expect = async (want, why) => assert.equal(await visible(), want, `${name}: ${why}`);
 
   await show();
   await page.clock.runFor(2000);
   await expect(true, "shown before its duration ends");
-  await page.locator(toast).hover({ force: true });
+  await page.locator(hover).hover();
   await page.clock.runFor(10000);
   await expect(true, "hover pauses");
   await page.locator(inside).focus();
@@ -84,7 +84,7 @@ async function main() {
     const live = ".tastie-toast.tastie-is-playing";
     await scenario(pkg, "package", {
       show: () => pkg.evaluate(() => window.tastie.success({ title: "Saved", action: { label: "Open", onClick() {} } })),
-      toast: live, inside: ".tastie-toast-action", away: "#away",
+      toast: live, hover: ".tastie-pill", inside: ".tastie-toast-action", away: "#away",
     });
     // Loading and sticky toasts still never auto-dismiss; a settled promise toast gets the full duration.
     await pkg.evaluate(() => { window.done = new Promise(resolve => { window.finish = resolve; }); window.tastie.promise(window.done, { loading: "Saving", success: "Saved" }); });
@@ -102,6 +102,20 @@ async function main() {
     await pkg.evaluate(() => window.tastie.success("Replaced a focused toast"));
     await pkg.clock.runFor(3200);
     assert.equal(await pkg.locator(live).count(), 0, "package: removed focus target does not keep its replacement paused");
+
+    // Removing a focused action updates the same toast, so there is no new ID to reset focus.
+    const id = await pkg.evaluate(() => window.tastie.info({ title: "Moved", action: { label: "Undo", onClick() {} } }));
+    await pkg.locator(".tastie-toast-action").waitFor();
+    await pkg.clock.runFor(2000);
+    await pkg.locator(".tastie-toast-action").focus();
+    await pkg.locator(".tastie-toast[data-paused]").waitFor();
+    await pkg.clock.runFor(4000);
+    assert.equal(await pkg.evaluate(id => window.tastie.update(id, { action: undefined }), id), true);
+    await pkg.locator(".tastie-toast:not([data-paused])").waitFor({ timeout: 2000 });
+    await pkg.clock.runFor(800);
+    assert.equal(await pkg.locator(live).count(), 1, "package: removing an action keeps the remaining time");
+    await pkg.clock.runFor(400);
+    assert.equal(await pkg.locator(live).count(), 0, "package: removing a focused action resumes the countdown");
 
     // 2. Studio live preview.
     const studio = await newPage();

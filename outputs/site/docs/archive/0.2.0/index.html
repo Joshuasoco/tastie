@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Cross-document transitions opt in here, not in styles.css: Chromium settles the incoming page's opt-in before an external sheet is guaranteed to apply, and skips the transition when it reads "none". -->
+<style>@view-transition { navigation: auto; } @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }</style>
+<title>Tastie 0.2.0 docs (archived)</title>
+<meta name="description" content="The README published with Tastie 0.2.0.">
+<meta name="theme-color" content="#f6efe9">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tastie">
+<meta property="og:title" content="Tastie 0.2.0 docs (archived)">
+<meta property="og:description" content="The README published with Tastie 0.2.0.">
+<meta property="og:image" content="/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tastie: a dark toast reading “Changes saved” over a warm wallpaper, beside the words “Toasts with crunch.”">
+<meta name="twitter:card" content="summary_large_image">
+<script>(()=>{const d=document.documentElement;d.classList.add("js");let p={};try{p=JSON.parse(localStorage.getItem("tastie:prefs"))||{}}catch{}const a=["light","dark"].includes(p.appearance)?p.appearance:"system";d.dataset.theme=a==="dark"||(a==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.dataset.wallpaper=["aurora","apricot","sorbet","ripples","paper","folds"].includes(p.wallpaper)?p.wallpaper:"aurora";if(Number.isFinite(p.glass))d.style.setProperty("--glass",Math.min(1,Math.max(0,p.glass)))})()</script>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react-dom": "https://esm.sh/react-dom@18.3.1?deps=react@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
+    "htm": "https://esm.sh/htm@3.1.1"
+  }
+}
+</script>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wallpaper" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<header class="nav glass">
+  <a class="brand" href="/" aria-label="Tastie home"><img class="brand-mark" src="/logo.png" alt="" width="37" height="24">tastie</a>
+  <nav class="nav-links" aria-label="Site">
+    <a href="/#try">Playground</a>
+    <a href="/gallery/">Gallery</a>
+    <a href="/examples/">Examples</a>
+    <a href="/studio/">Studio</a>
+    <a href="/docs/">Docs</a>
+  </nav>
+  <div class="nav-tools">
+    <button class="search-btn" type="button" data-search aria-label="Search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><span class="label-text">Search</span><kbd>⌘K</kbd></button>
+    <button class="icon-btn" type="button" data-display aria-label="Display and sound" aria-haspopup="dialog" aria-expanded="false" aria-controls="display"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5v13a6.5 6.5 0 0 0 0-13z" fill="currentColor" stroke="none"/></svg></button>
+    <a class="version" href="/changelog/#r-next" aria-label="v0.4.1-rc.0, a local release candidate. npm has 0.4.0. Changelog" title="This preview runs 0.4.1-rc.0, a local release candidate. npm has 0.4.0.">v0.4.1-rc.0</a>
+    <button class="icon-btn menu-btn" type="button" data-menu aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"></span></button>
+  </div>
+</header>
+
+<main id="main" class="docs docs-archive">
+  <div class="docs-body archive-body">
+    <div class="docs-tools">
+      <label class="select version-select"><span class="sr-only">Docs version</span><select data-version-picker>
+        <option value="/docs/">0.4.0 (latest)</option><option value="/docs/archive/0.3.1/">0.3.1</option><option value="/docs/archive/0.3.0/">0.3.0</option><option value="/docs/archive/0.2.0/" selected>0.2.0</option><option value="/docs/archive/0.1.0/">0.1.0</option>
+      </select></label>
+    </div>
+    <p class="kicker">Archived docs</p>
+    <h1>Tastie 0.2.0</h1>
+    <p class="callout"><strong>You're reading the README published with 0.2.0</strong> on <time datetime="2026-12-01">2026-12-01</time>. The latest version is 0.4.0: <a href="/docs/">read the current docs</a> or see <a href="/changelog/">what changed</a>. <a href="/tastie-0.2.0.tgz" download>Download tastie-0.2.0.tgz</a>.</p>
+    <div class="doc-page is-open">
+      <p>Animated React notifications by Joshua Co. Mount one Toaster at the root of a React 18+ app. Tastie supplies the styles and synthesizes its audio cues with the Web Audio API.</p>
+      <h3>Install</h3>
+      <p>For this local release, download the tarball and run the following command from your app.</p>
+      <div class="code"><pre><code>npm install ./tastie-0.2.0.tgz</code></pre></div>
+      <p>After version 0.2.0 is on the npm registry, you can run <code>npm install tastie@^0.2.0</code> instead. Version 0.1.0 on the registry predates upload progress and volume.</p>
+      <h3>Use</h3>
+      <div class="code"><pre><code>"use client";
+
+import { tastie, Toaster } from "tastie";
+
+export default function App() {
+  return (
+    &lt;&gt;
+      &lt;Toaster position="top-center" /&gt;
+      &lt;button onClick={() =&gt; tastie.success("Changes saved")}&gt;Save&lt;/button&gt;
+    &lt;/&gt;
+  );
+}</code></pre></div>
+      <p>Call <code>tastie.success</code>, <code>error</code>, <code>info</code>, <code>warning</code>, or <code>loading</code> with a title string or an options object. Each returns a numeric ID. Call <code>tastie.dismiss(id)</code> to dismiss that particular notification. Call <code>tastie.dismiss()</code> to dismiss the active one.</p>
+      <p>Tastie shows one toast at a time. A new notification replaces the current one. An older promise can only update its own toast. The promise helper returns the operation's result and propagates its rejection.</p>
+      <div class="code"><pre><code>await tastie.promise(saveFile(), {
+  loading: "Saving file",
+  success: file =&gt; ({ title: "File saved", message: file.name }),
+  error: "Save failed",
+});</code></pre></div>
+      <h4>Upload progress</h4>
+      <p>A loading toast shows an indeterminate bar until you report measured progress. Call <code>tastie.progress(id, percent)</code> with a number from 0 to 100, then <code>tastie.settle(id, "success" | "error", input)</code> when the work ends. Progress updates change the bar and percentage in place without replaying the sound, restarting the animation, or repeating the screen reader announcement.</p>
+      <p>Both calls return <code>false</code> and do nothing once that toast has been replaced, dismissed, or settled, so late events from an old upload never bring it back. Use the return value to stop reporting.</p>
+      <div class="code"><pre><code>const id = tastie.loading("Uploading photo.png");
+const request = new XMLHttpRequest();
+request.upload.onprogress = event =&gt; {
+  if (event.lengthComputable) tastie.progress(id, (event.loaded / event.total) * 100);
+};
+request.onload = () =&gt; request.status &lt; 400
+  ? tastie.settle(id, "success", "Upload complete")
+  : tastie.settle(id, "error", { title: "Upload failed", message: request.statusText });
+request.onerror = () =&gt; tastie.settle(id, "error", "Upload failed");
+request.open("POST", "/upload");
+request.send(file);</code></pre></div>
+      <h3>Options</h3>
+      <ul><li>Place the toast at <code>top-left</code>, <code>top-center</code>, <code>top-right</code>, <code>bottom-left</code>, <code>bottom-center</code>, or <code>bottom-right</code>. The default is top right.</li><li>Set <code>duration</code> in milliseconds, or use <code>null</code> for manual dismissal. The default is 6000 ms. Loading toasts wait for completion or dismissal. Hover, keyboard focus, or a hidden tab pauses auto-dismissal; it resumes with the time that was left.</li><li>Pass a hex <code>fill</code> color, <code>#rgb</code> or <code>#rrggbb</code>. Tastie selects contrasting text. Other values fall back to the default.</li><li>Set <code>volume</code> from 0 to 1 on the Toaster, or on an individual toast. The default is 1.</li><li>Set <code>sound={false}</code> on the Toaster to mute, or <code>sound: false</code> on an individual toast. Audio requires browser playback permission, typically unlocked by user interaction.</li><li>On touch screens, swipe a toast sideways to dismiss it. The close button still works.</li><li>Add an <code>action</code> with a <code>label</code> and an <code>onClick</code> callback. Use the <code>cue</code> option to select loading, success, error, delete, restored, retry, or message. Info toasts play the message chime by default.</li></ul>
+      <div class="code"><pre><code>tastie.info({
+  title: "File moved to Trash",
+  cue: "delete",
+  duration: null,
+  action: {
+    label: "Undo",
+    onClick: () =&gt; {
+      restoreFile();
+      tastie.success({ title: "File restored", cue: "restored" });
+    },
+  },
+});</code></pre></div>
+    </div>
+  </div>
+</main>
+<script type="module">
+  import "/site.js";
+  document.querySelector("[data-version-picker]").addEventListener("change", event => location.assign(event.target.value));
+</script>
+
+<footer class="footer">
+  <span>Tastie by Joshua Co · MIT License</span>
+  <nav aria-label="More">
+    <a href="/docs/">Docs</a>
+    <a href="/changelog/">Changelog</a>
+    <a href="/llms.txt">llms.txt</a>
+    <a href="https://www.npmjs.com/package/tastie" rel="noopener">npm</a>
+    <a href="https://github.com/Joshuasoco/tastie" rel="noopener">GitHub</a>
+  </nav>
+</footer>
+
+<p id="announce" class="sr-only" aria-live="polite"></p>
+<script type="module" src="/site.js"></script>
+</body>
+</html>

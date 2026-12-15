@@ -1,12 +1,14 @@
 import { createElement as h, useId } from "react";
 
-// Status icons, drawn in a 24-unit box centred on (12, 12) so every phase sits in the same spot inside its ring.
+// Status icons, drawn in a 24-unit box centred on (12, 12) so every phase sits in the same spot inside its disc.
 // A glyph is one stroke and an optional dot; the dot is a filled circle, so it stays round and visible at 1x.
+// Optically centred, not by bounding box: the check sits half a unit up, as its weight is in the low corner, and the
+// dot of ! and i clears the classic stem's round cap by 1.8 units (1.5px), so the two never merge at 20px.
 const glyphs = {
-  check: { d: "m6.6 12.4 3.7 3.7 7.1-8.2" },
+  check: { d: "m6.6 11.9 3.7 3.7 7.1-8.2" },
   cross: { d: "m8.3 8.3 7.4 7.4m0-7.4-7.4 7.4" },
-  bang: { d: "M12 6.2v6.7", dot: [12, 17] },
-  info: { d: "M12 11.1v6.7", dot: [12, 7] },
+  bang: { d: "M12 6.9v5.2", dot: [12, 16.6] },
+  info: { d: "M12 11.6v5.2", dot: [12, 7.1] },
   clock: { d: "M12 6.6V12l3.7 2.3" },
   trash: { d: "M7.3 8.4h9.4m-6.3 0V6.6h3.2v1.8m-4.6 0 .7 9.1h5.2l.7-9.1" },
 };
