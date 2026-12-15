@@ -1,11 +1,19 @@
+import { iconStylesCSS } from "./icon-styles.js";
+
+// The icon styles come last, so they win over the classic rules above.
 export const styles = `.tastie-toast {
   --edge: 26px; --join: 14px; --curve: at top left; --radius: 18px 18px 0 0;
+  /* offset sets --tastie-top/right/bottom/left; the phone's safe area (notch, home bar) is always added on top. */
+  --top: calc(var(--tastie-top, var(--edge)) + env(safe-area-inset-top, 0px));
+  --right: calc(var(--tastie-right, var(--edge)) + env(safe-area-inset-right, 0px));
+  --bottom: calc(var(--tastie-bottom, var(--edge)) + env(safe-area-inset-bottom, 0px));
+  --left: calc(var(--tastie-left, var(--edge)) + env(safe-area-inset-left, 0px));
   --origin: right top; --offset: -8px; --shake: none;
   --spring: cubic-bezier(.22, 1, .36, 1); --ease-out: cubic-bezier(.23, 1, .32, 1);
   --shadow: drop-shadow(0 1px 1px rgb(0 0 0 / .1)) drop-shadow(0 10px 22px rgb(0 0 0 / .17));
   --reveal-from: inset(0 0 100% 0 round 0 0 17px 17px); --reveal-to: inset(0 0 0 0 round 0 0 17px 17px);
-  position: absolute; z-index: 1; inset: var(--edge) var(--edge) auto auto;
-  width: min(352px, calc(100% - 2 * var(--edge))); display: flex; flex-direction: column; align-items: end;
+  position: absolute; z-index: 1; inset: var(--top) var(--right) auto auto;
+  width: min(352px, calc(100% - var(--left) - var(--right))); display: flex; flex-direction: column; align-items: end;
   color: var(--toast-ink, white); filter: var(--shadow); filter: url(#tastie-goo) var(--shadow); transform-origin: var(--origin);
   touch-action: pan-y;
 }
@@ -14,12 +22,12 @@ export const styles = `.tastie-toast {
   .tastie-toast { --spring: linear(0, 0.0355, 0.122, 0.2354, 0.3583, 0.4793, 0.5909, 0.6893, 0.7727, 0.841, 0.8951, 0.9366, 0.9673, 0.9891, 1.0037, 1.0128, 1.0177, 1.0197, 1.0197, 1.0184, 1.0163, 1.0139, 1.0115, 1.0091, 1); }
 }
 .tastie-toast[data-position^="bottom"] {
-  top: auto; bottom: var(--edge); flex-direction: column-reverse;
+  top: auto; bottom: var(--bottom); flex-direction: column-reverse;
   --curve: at bottom left; --radius: 0 0 18px 18px; --offset: 8px;
   --reveal-from: inset(100% 0 0 0 round 17px 17px 0 0); --reveal-to: inset(0 0 0 0 round 17px 17px 0 0);
 }
-.tastie-toast[data-position$="left"] { left: var(--edge); right: auto; align-items: start; --origin: left top; }
-.tastie-toast[data-position$="center"] { inset-inline: 0; margin-inline: auto; align-items: center; --origin: center top; }
+.tastie-toast[data-position$="left"] { left: var(--left); right: auto; align-items: start; --origin: left top; }
+.tastie-toast[data-position$="center"] { left: var(--left); right: var(--right); margin-inline: auto; align-items: center; --origin: center top; }
 .tastie-toast[data-position="bottom-right"] { --origin: right bottom; }
 .tastie-toast[data-position="bottom-left"] { --origin: left bottom; }
 .tastie-toast[data-position="bottom-center"] { --origin: center bottom; }
@@ -51,7 +59,7 @@ export const styles = `.tastie-toast {
   background-size: 250% 100%;
 }
 .tastie-signal { position: relative; display: grid; place-items: center; border-radius: 50%; width: 26px; height: 26px; flex: none; color: white; background: var(--signal, #696969); }
-.tastie-signal svg { width: 13px; height: 13px; }
+.tastie-signal .tastie-icon { width: 100%; height: 100%; overflow: visible; }
 .tastie-signal .tastie-countdown { position: absolute; inset: -3.5px; width: calc(100% + 7px); height: calc(100% + 7px); rotate: -90deg; overflow: visible; pointer-events: none; }
 /* The ring sits 3.5px outside the icon; the same margin keeps the pill edge and the title clear of it. */
 .tastie-signal:has(.tastie-countdown) { margin-inline: 3.5px; }
@@ -106,7 +114,7 @@ export const styles = `.tastie-toast {
 .tastie-toast.tastie-is-settling .tastie-signal { animation: tastie-tick 360ms var(--spring) both; }
 .tastie-toast:is([data-phase="loading"], [data-phase="retrying"]) .tastie-signal::before { opacity: .85; animation: tastie-spin 760ms linear infinite; }
 .tastie-toast:is(.tastie-is-playing, .tastie-is-settling):not([data-phase="loading"], [data-phase="retrying"]) .tastie-signal::after { animation: tastie-ripple 700ms var(--ease-out) 180ms both; }
-.tastie-toast:is([data-phase="success"], [data-phase="restored"]):is(.tastie-is-playing, .tastie-is-settling) .tastie-signal path { stroke-dasharray: 1; animation: tastie-draw 340ms var(--ease-out) 200ms both; }
+.tastie-toast:is([data-phase="success"], [data-phase="restored"]):is(.tastie-is-playing, .tastie-is-settling) .tastie-glyph { stroke-dasharray: 1; animation: tastie-draw 340ms var(--ease-out) 200ms both; }
 .tastie-toast:is(.tastie-is-playing, .tastie-is-settling) .tastie-toast-body { animation: tastie-reveal 520ms var(--ease-out) 70ms both; }
 .tastie-toast:is(.tastie-is-playing, .tastie-is-settling) .tastie-toast-copy { animation: tastie-copy 420ms var(--ease-out) 160ms both; }
 .tastie-toast:is(.tastie-is-playing, .tastie-is-settling) .tastie-pill::before, .tastie-toast:is(.tastie-is-playing, .tastie-is-settling) .tastie-pill::after { animation: tastie-join 160ms ease-out 70ms both; }
@@ -152,4 +160,5 @@ export const styles = `.tastie-toast {
   .tastie-progress .tastie-run { transition: none; }
   /* The ring is a slow, linear drain, not movement: it keeps its real duration. */
   .tastie-toast .tastie-countdown .tastie-time { animation-duration: var(--tastie-duration) !important; }
-}`;
+}
+${iconStylesCSS}`;

@@ -3,6 +3,7 @@ const patterns = {
   success: [10, 50, 14],
   restored: [10, 50, 14],
   error: [24, 60, 24, 60, 32],
+  warning: [16, 70, 16],
   message: [12],
   loading: [8],
   retry: [8, 40, 8],

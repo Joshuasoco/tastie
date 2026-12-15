@@ -30,40 +30,43 @@
     <img class="brand-mark" src="/logo.png" alt="" width="37" height="24">tastie
   </a>
   <nav aria-label="Site">
-    <a href="/#try">Playground</a>
-    <a href="/#sounds">Sounds</a>
-    <a href="/#install">Install</a>
-    <a href="/docs" aria-current="page">Docs</a>
+    <a class="nav-section" href="/#try">Playground</a>
+    <a class="nav-section" href="/#sounds">Sounds</a>
+    <a class="nav-section" href="/#install">Install</a>
+    <a href="/docs/" aria-current="page">Docs</a>
   </nav>
-  <span class="version">v0.3.1</span>
+  <a class="version" href="#install" title="Install options">v0.4.0</a>
 </header>
 
 <main class="docs">
   <nav class="docs-side glass" aria-label="Docs">
     <p class="docs-group">Basics</p>
     <a href="#kickstart">Kickstart</a>
+    <a href="#install">Install</a>
     <p class="docs-group">API</p>
     <a href="#tastie">tastie</a>
     <a href="#toaster">Toaster</a>
     <p class="docs-group">Guides</p>
     <a href="#promises">Promises</a>
     <a href="#progress">Upload progress</a>
+    <a href="#updates">Updates</a>
     <a href="#actions">Actions and cues</a>
+    <a href="#icons">Icons</a>
+    <a href="#offset">Offset</a>
     <a href="#behavior">Behavior</a>
   </nav>
 
   <div class="docs-body">
     <!-- One page per topic: the URL hash picks it, Kickstart shows when there is none. -->
-    <section id="kickstart" class="doc-page">
+    <section id="kickstart" class="doc-page" aria-labelledby="kickstart-title">
       <p class="kicker">Basics</p>
-      <h1>Kickstart</h1>
+      <h1 id="kickstart-title" tabindex="-1">Kickstart</h1>
       <p class="docs-lede">Animated React notifications. Mount one <code>&lt;Toaster /&gt;</code>, then call <code>tastie</code> from anywhere. Styles and sounds are built in: no CSS or audio files to import.</p>
 
       <h2>Install</h2>
-      <p>For this local release, download the tarball and install it from your app folder.</p>
-      <div class="code"><pre><code>npm install ./tastie-0.3.1.tgz</code></pre></div>
-      <p>After 0.3.1 is on the npm registry, run <code>npm install tastie@^0.3.1</code> instead. Version 0.1.0 on the registry predates upload progress and volume; 0.3.0 adds hover expansion, the countdown ring, repeat counts and haptics; 0.3.1 makes the toast larger and easier to read.</p>
-      <p><a class="download" href="/tastie-0.3.1.tgz" download>Download v0.3.1</a></p>
+      <p>Run this in your app folder to install Tastie 0.4.0 from npm.</p>
+      <div class="code"><pre><code>npm install tastie</code></pre></div>
+      <p>Upgrading from 0.3.x? See <a href="#install">what changed in 0.4.0</a>.</p>
 
       <h2>Add the Toaster</h2>
       <p>Render one <code>Toaster</code> at the root of a React 18+ app. In the Next.js App Router, put it in a client component.</p>
@@ -83,7 +86,7 @@ export default function App() {
       <h2>Fire a toast</h2>
       <p>Each type has its own icon, color and sound. Add a <code>message</code> for the details under the title.</p>
       <div class="demo-box">
-        <div class="demo-tabs" role="tablist"><button type="button" role="tab" aria-selected="true">Preview</button><button type="button" role="tab" aria-selected="false">Code</button></div>
+        <div class="demo-tabs" role="tablist" aria-label="Fire a toast"><button type="button" role="tab" aria-selected="true">Preview</button><button type="button" role="tab" aria-selected="false">Code</button></div>
         <div class="demo-stage" role="tabpanel">
           <button type="button" class="demo" data-run="success"><i style="background:#268157"></i>Success</button>
           <button type="button" class="demo" data-run="error"><i style="background:#be354a"></i>Error</button>
@@ -92,41 +95,37 @@ export default function App() {
         </div>
         <div class="code" role="tabpanel" hidden><pre><code>tastie.success({
   title: "Changes saved",
-  message: "Version 12 of Q4 Launch is now visible to everyone on the project. Earlier versions stay in history.",
+  message: "Version 12 of Q4 Launch is now visible to everyone.",
 });
 tastie.error({
   title: "Payment declined",
-  message: "Your bank declined the $48.00 charge. Check the card details or choose another payment method.",
+  message: "Your bank declined the $48.00 charge.",
 });
 tastie.warning({
   title: "Storage almost full",
-  message: "You've used 9.6 of 10 GB. New uploads pause at the limit, so clear old files or upgrade your plan.",
+  message: "You've used 9.6 of 10 GB.",
 });
 tastie.info({
   title: "3 new comments",
-  message: "Maya left feedback on hero-v4.fig, and Sam and Priya replied. Open the file to read the thread.",
+  message: "Maya left feedback on hero-v4.fig.",
 });</code></pre></div>
       </div>
 
       <h2>Action toast</h2>
       <p>A toast can carry a button, such as Undo.</p>
       <div class="demo-box">
-        <div class="demo-tabs" role="tablist"><button type="button" role="tab" aria-selected="true">Preview</button><button type="button" role="tab" aria-selected="false">Code</button></div>
+        <div class="demo-tabs" role="tablist" aria-label="Action toast"><button type="button" role="tab" aria-selected="true">Preview</button><button type="button" role="tab" aria-selected="false">Code</button></div>
         <div class="demo-stage" role="tabpanel">
           <button type="button" class="demo" data-run="action"><i style="background:#8a8a8a"></i>Try it</button>
         </div>
         <div class="code" role="tabpanel" hidden><pre><code>tastie.info({
   title: "File moved to Trash",
-  message: "press-kit.zip stays in Trash for 30 days before it is deleted for good.",
+  message: "press-kit.zip stays in Trash for 30 days.",
   cue: "delete",
   duration: null,
   action: {
     label: "Undo",
-    onClick: () =&gt; tastie.success({
-      title: "File restored",
-      message: "press-kit.zip is back in Assets, right where you left it.",
-      cue: "restored",
-    }),
+    onClick: () =&gt; tastie.success({ title: "File restored", cue: "restored" }),
   },
 });</code></pre></div>
       </div>
@@ -134,39 +133,79 @@ tastie.info({
       <h2>Promise toast</h2>
       <p>Loading, success and error from a single promise.</p>
       <div class="demo-box">
-        <div class="demo-tabs" role="tablist"><button type="button" role="tab" aria-selected="true">Preview</button><button type="button" role="tab" aria-selected="false">Code</button></div>
+        <div class="demo-tabs" role="tablist" aria-label="Promise toast"><button type="button" role="tab" aria-selected="true">Preview</button><button type="button" role="tab" aria-selected="false">Code</button></div>
         <div class="demo-stage" role="tabpanel">
           <button type="button" class="demo" data-run="promise"><i style="background:#8a8a8a"></i>Try it</button>
         </div>
-        <div class="code" role="tabpanel" hidden><pre><code>tastie.promise(publish(), {
-  loading: { title: "Publishing site", message: "Building 24 pages and pushing them to the edge network." },
-  success: site =&gt; ({ title: "Site is live", message: `Deployed to ${site.url} in 1.8s.` }),
+        <div class="code" role="tabpanel" hidden><pre><code>// Stands in for your own async work.
+const publish = () =&gt;
+  new Promise(resolve =&gt; setTimeout(resolve, 1800, { url: "acme.site" }));
+
+tastie.promise(publish(), {
+  loading: "Publishing site",
+  success: site =&gt; ({ title: "Site is live", message: `Deployed to ${site.url}.` }),
   error: "Publish failed",
 });</code></pre></div>
       </div>
       <p><code>tastie.promise</code> returns the task's result, so you can keep chaining. More in <a href="#promises">Promises</a>.</p>
 
       <h2>Positions</h2>
-      <p>Set <code>position</code> on the Toaster. Pick one to move the toasts on this page.</p>
+      <p>Set <code>position</code> on the Toaster for every toast, or on one toast to place just that one. Pick a spot to move the toasts on this page.</p>
       <div class="demo-box">
-        <div class="demo-tabs" role="tablist"><button type="button" role="tab" aria-selected="true">Preview</button><button type="button" role="tab" aria-selected="false">Code</button></div>
+        <div class="demo-tabs" role="tablist" aria-label="Positions"><button type="button" role="tab" aria-selected="true">Preview</button><button type="button" role="tab" aria-selected="false">Code</button></div>
         <div class="demo-stage" role="tabpanel">
-          <button type="button" class="demo" data-position="top-left">top-left</button>
-          <button type="button" class="demo" data-position="top-center">top-center</button>
-          <button type="button" class="demo is-active" data-position="top-right">top-right</button>
-          <button type="button" class="demo" data-position="bottom-left">bottom-left</button>
-          <button type="button" class="demo" data-position="bottom-center">bottom-center</button>
-          <button type="button" class="demo" data-position="bottom-right">bottom-right</button>
+          <div class="places" role="group" aria-label="Toaster position">
+            <button type="button" class="demo" data-place="top-left" aria-pressed="false">top-left</button>
+            <button type="button" class="demo" data-place="top-center" aria-pressed="false">top-center</button>
+            <button type="button" class="demo is-active" data-place="top-right" aria-pressed="true">top-right</button>
+            <button type="button" class="demo" data-place="bottom-left" aria-pressed="false">bottom-left</button>
+            <button type="button" class="demo" data-place="bottom-center" aria-pressed="false">bottom-center</button>
+            <button type="button" class="demo" data-place="bottom-right" aria-pressed="false">bottom-right</button>
+          </div>
+          <button type="button" class="demo" data-run="corner"><i style="background:#3563c9"></i>One toast at bottom-left</button>
         </div>
-        <div class="code" role="tabpanel" hidden><pre><code id="position-code">&lt;Toaster position="top-right" /&gt;</code></pre></div>
+        <div class="code" role="tabpanel" hidden><pre><code id="position-code">&lt;Toaster position="top-right" /&gt;
+
+// Just this toast, wherever the Toaster puts the rest:
+tastie.info({ title: "Copied", position: "bottom-left" });</code></pre></div>
       </div>
 
-      <p>Next: the <a href="#tastie">tastie</a> methods and the <a href="#toaster">Toaster</a> props.</p>
+      <p>Next: <a href="#install">Install</a>, then the <a href="#tastie">tastie</a> methods and the <a href="#toaster">Toaster</a> props.</p>
     </section>
 
-    <section id="tastie" class="doc-page">
+    <section id="install" class="doc-page" aria-labelledby="install-title">
+      <p class="kicker">Basics</p>
+      <h1 id="install-title" tabindex="-1">Install</h1>
+      <p class="docs-lede">Install Tastie 0.4.0 from npm or download the same package as a file.</p>
+
+      <h2>Install from npm</h2>
+      <div class="code"><pre><code>npm install tastie</code></pre></div>
+      <p>To upgrade from 0.3.x or replace a local preview, run <code>npm install tastie@^0.4.0</code>.</p>
+
+      <h2>Install from a file</h2>
+      <p>Download the tarball into your app folder, then install it from there. npm copies it into <code>node_modules</code> and records the path in <code>package.json</code>.</p>
+      <p><a class="download" href="/tastie-0.4.0.tgz" download>Download tastie-0.4.0.tgz</a></p>
+      <div class="code"><pre><code>npm install ./tastie-0.4.0.tgz</code></pre></div>
+      <p>Keep the file in your repository so teammates can install it.</p>
+
+      <h2>What 0.4.0 adds</h2>
+      <div class="docs-table" role="region" aria-label="What 0.4.0 adds" tabindex="0">
+        <table>
+          <thead><tr><th>Feature</th><th>In 0.3.1</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#updates"><code>tastie.update(id, patch)</code></a></td><td>Not there. Fire a new toast instead.</td></tr>
+            <tr><td><a href="#actions"><code>warning</code> cue</a></td><td>Warning toasts play the error cue.</td></tr>
+            <tr><td><a href="#offset"><code>offset</code></a></td><td>Toasts sit 26px from the edges, with no safe-area padding.</td></tr>
+            <tr><td><a href="#icons"><code>iconStyle</code>, <code>icon: "bell"</code></a></td><td>Classic icons only.</td></tr>
+            <tr><td>Quiet repeats</td><td>A repeat replays its sound, and keeps options (an old Undo) from the toast it bumps.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tastie" class="doc-page" aria-labelledby="tastie-title">
       <p class="kicker">API</p>
-      <h1>tastie</h1>
+      <h1 id="tastie-title" tabindex="-1">tastie</h1>
       <p class="docs-lede">The toast controller. Import it anywhere to fire, update and dismiss toasts.</p>
       <div class="code"><pre><code>import { tastie } from "tastie";</code></pre></div>
 
@@ -181,6 +220,7 @@ tastie.info({
             <tr><td><code>tastie.info(input)</code></td><td>Info toast with the message chime. Returns its ID.</td></tr>
             <tr><td><code>tastie.loading(input)</code></td><td>Loading toast that waits until settled or dismissed. Returns its ID.</td></tr>
             <tr><td><code>tastie.promise(task, states)</code></td><td>Loading, then success or error. Returns the task's result. <a href="#promises">Guide</a></td></tr>
+            <tr><td><code>tastie.update(id, patch)</code> <span class="since">0.4.0</span></td><td>Changes a live toast in place. Returns <code>false</code> once it's gone. <a href="#updates">Guide</a></td></tr>
             <tr><td><code>tastie.progress(id, percent)</code></td><td>Sets measured progress, 0 to 100, on a loading toast. <a href="#progress">Guide</a></td></tr>
             <tr><td><code>tastie.settle(id, kind, input)</code></td><td>Ends a loading toast as <code>"success"</code> or <code>"error"</code>.</td></tr>
             <tr><td><code>tastie.dismiss(id?)</code></td><td>Dismisses that toast, or the active one with no ID.</td></tr>
@@ -193,7 +233,7 @@ tastie.info({
       <div class="code"><pre><code>tastie.error({
   title: "Payment failed",
   message: "Your card was declined.",
-  duration: null, // stay until dismissed
+  duration: null, // Stay until dismissed.
   fill: "#7f1d1d",
 });</code></pre></div>
       <div class="docs-table" role="region" aria-label="Options" tabindex="0">
@@ -202,17 +242,18 @@ tastie.info({
           <tbody>
             <tr><td><code>title</code></td><td><code>string</code></td><td>Required. The main line.</td></tr>
             <tr><td><code>message</code></td><td><code>string</code></td><td>Optional second line.</td></tr>
-            <tr><td><code>cue</code></td><td><code>"loading" | "success" | "error" | "delete" | "restored" | "retry" | "message"</code></td><td>Which sound plays. Defaults to the toast type.</td></tr>
+            <tr><td><code>cue</code></td><td><code>TastieCue</code></td><td>Which sound plays. Defaults to the toast type. <a href="#actions">Cues</a></td></tr>
             <tr><td><code>action</code></td><td><code>{ label, onClick }</code></td><td>Adds a button, such as Undo. <a href="#actions">Guide</a></td></tr>
-            <tr><td colspan="3">Every <a href="#toaster">Toaster prop</a> except <code>position</code> also works per toast: <code>duration</code>, <code>fill</code>, <code>sound</code>, <code>volume</code>, <code>expand</code>, <code>haptics</code>.</td></tr>
+            <tr><td><code>icon</code> <span class="since">0.4.0</span></td><td><code>"status" | "bell"</code></td><td><code>"bell"</code> draws a bell in place of the status glyph. <a href="#icons">Icons</a></td></tr>
+            <tr><td colspan="3">Every <a href="#toaster">Toaster prop</a> also works per toast, <code>position</code> included: <code>position</code>, <code>duration</code>, <code>fill</code>, <code>sound</code>, <code>volume</code>, <code>expand</code>, <code>haptics</code>, <code>offset</code>, <code>iconStyle</code>, <code>icon</code>.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <section id="toaster" class="doc-page">
+    <section id="toaster" class="doc-page" aria-labelledby="toaster-title">
       <p class="kicker">API</p>
-      <h1>Toaster</h1>
+      <h1 id="toaster-title" tabindex="-1">Toaster</h1>
       <p class="docs-lede">The component that renders toasts. Mount it once; its props set the defaults for every toast.</p>
       <div class="code"><pre><code>&lt;Toaster position="bottom-center" duration={4000} volume={0.6} expand="hover" haptics /&gt;</code></pre></div>
 
@@ -228,16 +269,23 @@ tastie.info({
             <tr><td><code>volume</code></td><td><code>1</code></td><td>From 0 to 1.</td></tr>
             <tr><td><code>expand</code></td><td><code>"always"</code></td><td><code>"hover"</code> shows the message on arrival; after the pointer hovers and leaves, only the title stays until the next hover or focus. Touch screens always show it.</td></tr>
             <tr><td><code>haptics</code></td><td><code>false</code></td><td>Vibrate with each toast: the Vibration API on Android, one system tap on iOS 18+ Safari when the toast comes from a tap or click. None on desktop.</td></tr>
+            <tr><td><code>offset</code> <span class="since">0.4.0</span></td><td><code>26</code></td><td>Distance from the edges, in pixels or any CSS length: one value, or <code>{ top, right, bottom, left }</code>. The phone's safe area is added on top. <a href="#offset">Guide</a></td></tr>
+            <tr><td><code>iconStyle</code> <span class="since">0.4.0</span></td><td><code>"classic"</code></td><td>How the status icon is drawn. <a href="#icons">Icons</a></td></tr>
+            <tr><td><code>icon</code> <span class="since">0.4.0</span></td><td><code>"status"</code></td><td><code>"bell"</code> draws a bell on every toast instead of the status glyph.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <section id="promises" class="doc-page">
+    <section id="promises" class="doc-page" aria-labelledby="promises-title">
       <p class="kicker">Guides</p>
-      <h1>Promises</h1>
+      <h1 id="promises-title" tabindex="-1">Promises</h1>
       <p class="docs-lede"><code>tastie.promise</code> shows a loading toast, then settles it when the task does.</p>
-      <div class="code"><pre><code>const file = await tastie.promise(saveFile(), {
+      <div class="code"><pre><code>// Stands in for your own save call.
+const saveFile = () =&gt;
+  new Promise(resolve =&gt; setTimeout(resolve, 1200, { name: "notes.md" }));
+
+const file = await tastie.promise(saveFile(), {
   loading: "Saving file",
   success: file =&gt; ({ title: "File saved", message: file.name }),
   error: "Save failed",
@@ -245,37 +293,69 @@ tastie.info({
       <p>It returns the task's result and passes its rejection on, so <code>await</code> and <code>catch</code> still work. <code>success</code> and <code>error</code> take a string, an options object, or a function of the result or error. An older promise can only update its own toast, never a newer one.</p>
     </section>
 
-    <section id="progress" class="doc-page">
+    <section id="progress" class="doc-page" aria-labelledby="progress-title">
       <p class="kicker">Guides</p>
-      <h1>Upload progress</h1>
+      <h1 id="progress-title" tabindex="-1">Upload progress</h1>
       <p class="docs-lede">A loading toast shows an indeterminate bar until you report measured progress.</p>
-      <div class="code"><pre><code>const id = tastie.loading("Uploading photo.png");
-const request = new XMLHttpRequest();
-request.upload.onprogress = event =&gt; {
-  if (event.lengthComputable) tastie.progress(id, (event.loaded / event.total) * 100);
-};
-request.onload = () =&gt; request.status &lt; 400
-  ? tastie.settle(id, "success", "Upload complete")
-  : tastie.settle(id, "error", { title: "Upload failed", message: request.statusText });
-request.onerror = () =&gt; tastie.settle(id, "error", "Upload failed");
-request.open("POST", "/upload");
-request.send(file);</code></pre></div>
+      <div class="code"><pre><code>function upload(file) {
+  const id = tastie.loading(`Uploading ${file.name}`);
+  const request = new XMLHttpRequest();
+  request.upload.onprogress = event =&gt; {
+    if (event.lengthComputable) tastie.progress(id, (event.loaded / event.total) * 100);
+  };
+  request.onload = () =&gt; request.status &lt; 400
+    ? tastie.settle(id, "success", "Upload complete")
+    : tastie.settle(id, "error", { title: "Upload failed", message: request.statusText });
+  request.onerror = () =&gt; tastie.settle(id, "error", "Upload failed");
+  request.open("POST", "/upload");
+  request.send(file);
+}</code></pre></div>
       <p>Progress updates change the bar and percentage in place, without replaying the sound, restarting the animation or repeating the screen reader announcement.</p>
       <p><code>progress</code> and <code>settle</code> return <code>false</code> and do nothing once that toast has been replaced, dismissed or settled, so late events from an old upload never bring it back. Use the return value to stop reporting.</p>
     </section>
 
-    <section id="actions" class="doc-page">
+    <section id="updates" class="doc-page" aria-labelledby="updates-title">
       <p class="kicker">Guides</p>
-      <h1>Actions and cues</h1>
+      <h1 id="updates-title" tabindex="-1">Updates <span class="since">0.4.0</span></h1>
+      <p class="docs-lede"><code>tastie.update(id, patch)</code> changes a live toast in place: its text, fill, icon or action.</p>
+      <div class="demo-box">
+        <div class="demo-tabs" role="tablist" aria-label="Updates"><button type="button" role="tab" aria-selected="true">Preview</button><button type="button" role="tab" aria-selected="false">Code</button></div>
+        <div class="demo-stage" role="tabpanel">
+          <button type="button" class="demo" data-run="update"><i style="background:#3563c9"></i>Try it</button>
+        </div>
+        <div class="code" role="tabpanel" hidden><pre><code>const id = tastie.info({ title: "1 new message", duration: null });
+
+let count = 1;
+const timer = setInterval(() =&gt; {
+  count++;
+  const live = tastie.update(id, {
+    title: `${count} new messages`,
+    message: "Maya, Sam and Priya are typing.",
+    // The last one starts a 4 second countdown.
+    ...(count === 3 &amp;&amp; { duration: 4000 }),
+  });
+  if (!live || count === 3) clearInterval(timer);
+}, 1000);</code></pre></div>
+      </div>
+      <p>The patch takes any toast option. The toast keeps its type, ID, progress and repeat count, and its arrival, sound and haptics don't replay. Screen readers hear the new text.</p>
+      <p>A new <code>duration</code> restarts the countdown; any other change keeps the time left. <code>update</code> returns <code>false</code> once the toast was replaced or dismissed, so stop updating then. To change the type, use <code>settle</code> on a loading toast or fire a new one.</p>
+    </section>
+
+    <section id="actions" class="doc-page" aria-labelledby="actions-title">
+      <p class="kicker">Guides</p>
+      <h1 id="actions-title" tabindex="-1">Actions and cues</h1>
       <p class="docs-lede">Give a toast a button with <code>action</code>, and pick its sound with <code>cue</code>.</p>
-      <div class="code"><pre><code>tastie.info({
+      <div class="code"><pre><code>// Stands in for your own restore call.
+const restoreFile = () =&gt; Promise.resolve();
+
+tastie.info({
   title: "File moved to Trash",
   cue: "delete",
   duration: null,
   action: {
     label: "Undo",
-    onClick: () =&gt; {
-      restoreFile();
+    onClick: async () =&gt; {
+      await restoreFile();
       tastie.success({ title: "File restored", cue: "restored" });
     },
   },
@@ -287,7 +367,8 @@ request.send(file);</code></pre></div>
           <tbody>
             <tr><td><code>loading</code></td><td><code>tastie.loading</code></td></tr>
             <tr><td><code>success</code></td><td><code>tastie.success</code></td></tr>
-            <tr><td><code>error</code></td><td><code>tastie.error</code>, <code>tastie.warning</code></td></tr>
+            <tr><td><code>error</code></td><td><code>tastie.error</code></td></tr>
+            <tr><td><code>warning</code> <span class="since">0.4.0</span></td><td><code>tastie.warning</code>. In 0.3.1, warnings play <code>error</code>.</td></tr>
             <tr><td><code>message</code></td><td><code>tastie.info</code></td></tr>
             <tr><td><code>delete</code>, <code>restored</code>, <code>retry</code></td><td>Only when you pass them as <code>cue</code>.</td></tr>
           </tbody>
@@ -296,19 +377,49 @@ request.send(file);</code></pre></div>
       <p>A toast with an action always shows its message. Hear every cue on the <a href="/#sounds">home page</a>.</p>
     </section>
 
-    <section id="behavior" class="doc-page">
+    <section id="icons" class="doc-page" aria-labelledby="icons-title">
       <p class="kicker">Guides</p>
-      <h1>Behavior</h1>
+      <h1 id="icons-title" tabindex="-1">Icons <span class="since">0.4.0</span></h1>
+      <p class="docs-lede">Eleven ways to draw the status icon, and a bell for notifications.</p>
+      <div class="demo-box">
+        <div class="demo-tabs" role="tablist" aria-label="Icons"><button type="button" role="tab" aria-selected="true">Preview</button><button type="button" role="tab" aria-selected="false">Code</button></div>
+        <div class="demo-stage" role="tabpanel">
+          <div class="places" role="group" aria-label="Icon style" id="icon-styles"></div>
+          <button type="button" class="demo" data-run="bell" aria-pressed="false" id="bell-toggle">Bell</button>
+        </div>
+        <div class="code" role="tabpanel" hidden><pre><code id="icon-code">&lt;Toaster iconStyle="classic" /&gt;</code></pre></div>
+      </div>
+      <p>Set <code>iconStyle</code> on the Toaster, or on one toast. Classic, the default, is a white glyph on a disc in the status color. The other styles draw their own outline: a triangle for warning and an octagon for error, so the shape tells them apart as well as the color.</p>
+      <p><code>icon: "bell"</code> on a toast, or <code>icon="bell"</code> on the Toaster, draws a bell in the same style. Use it for notifications that aren't a success or a failure.</p>
+    </section>
+
+    <section id="offset" class="doc-page" aria-labelledby="offset-title">
+      <p class="kicker">Guides</p>
+      <h1 id="offset-title" tabindex="-1">Offset <span class="since">0.4.0</span></h1>
+      <p class="docs-lede">Keep toasts clear of a fixed header, a tab bar or the phone's notch.</p>
+      <div class="code"><pre><code>// A 64px fixed header: top toasts land 16px under it.
+&lt;Toaster offset={{ top: 80 }} /&gt;
+
+// CSS lengths work too.
+&lt;Toaster position="bottom-center" offset={{ bottom: "calc(var(--tab-bar) + 12px)" }} /&gt;</code></pre></div>
+      <p>A number is pixels; a string is any CSS length. One value sets every side; an object sets the sides you name, and the rest stay at 26px. The toast also narrows to fit between the left and right offsets.</p>
+      <p>The phone's safe area is always added on top, so a toast never hides under the notch or the home bar. That needs <code>viewport-fit=cover</code> in your viewport meta tag, as on this page. This page uses <code>offset={{ top: 84 }}</code> to clear its floating nav.</p>
+    </section>
+
+    <section id="behavior" class="doc-page" aria-labelledby="behavior-title">
+      <p class="kicker">Guides</p>
+      <h1 id="behavior-title" tabindex="-1">Behavior</h1>
       <p class="docs-lede">What Tastie does on its own.</p>
       <div class="docs-table" role="region" aria-label="Behavior" tabindex="0">
         <table>
           <thead><tr><th>Feature</th><th>Description</th></tr></thead>
           <tbody>
             <tr><td>Pausing</td><td>Hover, keyboard focus or a hidden tab pauses auto-dismissal. It resumes with the time that was left.</td></tr>
-            <tr><td>Countdown ring</td><td>A timed toast shows a ring around its icon. The ring freezes while the timer is paused.</td></tr>
-            <tr><td>Repeats</td><td>Firing the same toast again (same type, title and message) bumps the live toast and shows a count such as ×3. The timer restarts.</td></tr>
+            <tr><td>Repeats</td><td>Firing the same toast again (same type, title, message and action) bumps the live toast and shows a count such as ×3, up to 99+. The timer restarts. <span class="since">0.4.0</span> The repeat is quiet: no sound or haptics. It takes the new options whole, and two Undo actions with different handlers are two toasts, never one count.</td></tr>
             <tr><td>Dismissing</td><td>The close button, Escape while the toast has focus, or a sideways swipe on touch screens.</td></tr>
+            <tr><td>Focus</td><td>When a toast with focus goes, focus returns to where it was before.</td></tr>
             <tr><td>Screen readers</td><td>Each toast is announced through a polite live region. Measured progress is exposed as a <code>progressbar</code>.</td></tr>
+            <tr><td>Reduced motion</td><td>Movement is replaced by fades.</td></tr>
           </tbody>
         </table>
       </div>
@@ -321,69 +432,181 @@ request.send(file);</code></pre></div>
   <span>MIT License</span>
 </footer>
 
+<p id="announce" class="sr-only" aria-live="polite"></p>
+
 <script>
-  // Mark the open page in the sidebar, and start each page at the top.
+  // Mark the open page in the sidebar. A page picked from a link starts at the top, with focus on its heading.
   const links = [...document.querySelectorAll(".docs-side a")];
   function mark() {
     const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
     const page = target?.classList.contains("doc-page") ? target : document.querySelector(".doc-page");
     links.forEach(link => link.toggleAttribute("aria-current", link.hash === "#" + page.id));
+    return page;
   }
-  addEventListener("hashchange", () => { mark(); scrollTo(0, 0); });
+  addEventListener("hashchange", () => {
+    const page = mark();
+    scrollTo(0, 0);
+    page.querySelector("h1").focus({ preventScroll: true });
+  });
   mark();
 
   // Like the homepage snippet's highlighting: comments, strings, keywords, calls and the JSX tag.
-  const tokens = /(\/\/.*)|("[^"]*"|`[^`]*`)|\b(const|await|import|from|export|default|function|return|null|true|false)\b|(\w+)(?=\()|\b(Toaster)\b/g;
-  for (const code of document.querySelectorAll(".docs .code code")) {
-    code.innerHTML = code.textContent.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])
-      .replace(tokens, (m, c, s, k) => `<span class="${c ? "c" : s ? "s" : k ? "k" : "f"}">${m}</span>`);
+  const tokens = /(\/\/.*)|("[^"]*"|`[^`]*`)|\b(const|let|await|async|import|from|export|default|function|return|if|null|true|false)\b|(\w+)(?=\()|\b(Toaster)\b/g;
+  const escape = text => text.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+  function paint(code) {
+    code.innerHTML = escape(code.textContent).replace(tokens, (m, c, s, k) => `<span class="${c ? "c" : s ? "s" : k ? "k" : "f"}">${m}</span>`);
   }
+  // Every code block: highlighted, reachable by keyboard when it scrolls, and with a copy button.
+  for (const code of document.querySelectorAll(".docs .code code")) {
+    paint(code);
+    const block = code.closest(".code");
+    const pre = code.parentElement;
+    pre.tabIndex = 0;
+    pre.setAttribute("aria-label", "Code");
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "code-copy";
+    copy.setAttribute("aria-label", "Copy code");
+    copy.innerHTML = '<span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span>';
+    block.append(copy);
+  }
+  const announce = document.getElementById("announce");
+  document.addEventListener("click", async event => {
+    const copy = event.target.closest(".code-copy");
+    if (!copy) return;
+    try {
+      await navigator.clipboard.writeText(copy.closest(".code").querySelector("code").textContent);
+    } catch {
+      announce.textContent = "Copy blocked. Select the text instead.";
+      return;
+    }
+    copy.classList.add("is-copied");
+    announce.textContent = "Copied to clipboard";
+    clearTimeout(copy.copyTimer);
+    copy.copyTimer = setTimeout(() => { copy.classList.remove("is-copied"); announce.textContent = ""; }, 1400);
+  });
+
+  // Preview/Code tabs: ARIA tabs with arrow keys, Home and End.
+  document.querySelectorAll(".demo-box").forEach((box, n) => {
+    const tabs = [...box.querySelectorAll('[role="tab"]')];
+    const panels = [...box.querySelectorAll('[role="tabpanel"]')];
+    tabs.forEach((tab, i) => {
+      tab.id = `tab-${n}-${i}`;
+      panels[i].id = `panel-${n}-${i}`;
+      tab.setAttribute("aria-controls", panels[i].id);
+      panels[i].setAttribute("aria-labelledby", tab.id);
+    });
+    const select = tab => tabs.forEach((t, i) => {
+      t.setAttribute("aria-selected", t === tab);
+      t.tabIndex = t === tab ? 0 : -1;
+      panels[i].hidden = t !== tab;
+    });
+    select(tabs[0]);
+    box.querySelector('[role="tablist"]').addEventListener("click", event => {
+      const tab = event.target.closest('[role="tab"]');
+      if (tab) select(tab);
+    });
+    box.querySelector('[role="tablist"]').addEventListener("keydown", event => {
+      const at = tabs.indexOf(document.activeElement);
+      const next = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[event.key];
+      if (next === undefined || at < 0) return;
+      event.preventDefault();
+      const tab = tabs[(next + tabs.length) % tabs.length];
+      select(tab);
+      tab.focus();
+    });
+  });
 </script>
 <script type="module">
-  // One Toaster for the page, the demo buttons, and the Preview/Code tabs.
+  // One Toaster for the page, and the demo buttons. Only buttons inside a demo stage count, so a click on a toast
+  // (which carries its own data-position) never runs a demo.
   import { createElement } from "react";
   import { createRoot } from "react-dom/client";
   import { tastie, Toaster } from "/tastie/index.js";
+  import { iconStyles, statusIcon } from "/tastie/icons.js";
 
   const root = createRoot(document.body.appendChild(document.createElement("div")));
-  const mount = position => root.render(createElement(Toaster, { position }));
-  mount("top-right");
+  const settings = { position: "top-right", iconStyle: "classic", icon: "status" };
+  // offset clears the floating nav (12px down, 56px tall).
+  const mount = () => root.render(createElement(Toaster, { ...settings, offset: { top: 84 } }));
+  mount();
 
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const runs = {
-    success: () => tastie.success({ title: "Changes saved", message: "Version 12 of Q4 Launch is now visible to everyone on the project. Earlier versions stay in history." }),
-    error: () => tastie.error({ title: "Payment declined", message: "Your bank declined the $48.00 charge. Check the card details or choose another payment method." }),
-    warning: () => tastie.warning({ title: "Storage almost full", message: "You've used 9.6 of 10 GB. New uploads pause at the limit, so clear old files or upgrade your plan." }),
-    info: () => tastie.info({ title: "3 new comments", message: "Maya left feedback on hero-v4.fig, and Sam and Priya replied. Open the file to read the thread." }),
+    success: () => tastie.success({ title: "Changes saved", message: "Version 12 of Q4 Launch is now visible to everyone." }),
+    error: () => tastie.error({ title: "Payment declined", message: "Your bank declined the $48.00 charge." }),
+    warning: () => tastie.warning({ title: "Storage almost full", message: "You've used 9.6 of 10 GB." }),
+    info: () => tastie.info({ title: "3 new comments", message: "Maya left feedback on hero-v4.fig." }),
     action: () => tastie.info({
-      title: "File moved to Trash", message: "press-kit.zip stays in Trash for 30 days before it is deleted for good.", cue: "delete", duration: null,
-      action: { label: "Undo", onClick: () => tastie.success({ title: "File restored", message: "press-kit.zip is back in Assets, right where you left it.", cue: "restored" }) },
+      title: "File moved to Trash", message: "press-kit.zip stays in Trash for 30 days.", cue: "delete", duration: null,
+      action: { label: "Undo", onClick: () => tastie.success({ title: "File restored", cue: "restored" }) },
     }),
     promise: () => tastie.promise(wait(1800).then(() => ({ url: "acme.site" })), {
-      loading: { title: "Publishing site", message: "Building 24 pages and pushing them to the edge network." },
-      success: site => ({ title: "Site is live", message: `Deployed to ${site.url} in 1.8s.` }),
+      loading: "Publishing site",
+      success: site => ({ title: "Site is live", message: `Deployed to ${site.url}.` }),
       error: "Publish failed",
     }),
+    corner: () => tastie.info({ title: "Copied", message: "Just this toast sits at bottom-left.", position: "bottom-left" }),
+    update: () => {
+      const id = tastie.info({ title: "1 new message", duration: null });
+      let count = 1;
+      const timer = setInterval(() => {
+        count++;
+        const live = tastie.update(id, { title: `${count} new messages`, message: "Maya, Sam and Priya are typing.", ...(count === 3 && { duration: 4000 }) });
+        if (!live || count === 3) clearInterval(timer);
+      }, 1000);
+    },
+    bell: button => {
+      settings.icon = settings.icon === "bell" ? "status" : "bell";
+      button.setAttribute("aria-pressed", settings.icon === "bell");
+      showIcons();
+    },
   };
 
+  // Icon styles: one button per style, each showing its own icon.
+  const names = { classic: "Classic", linear: "Linear", bold: "Bold", duo: "Duo Color", fill: "Fill", gestalt: "Gestalt", "3d": "3D", skeuomorphic: "Skeuomorphic", clay: "Clay", illustrated: "Illustrated", glassy: "Glassy" };
+  const iconRoot = createRoot(document.getElementById("icon-styles"));
+  function showIcons() {
+    iconRoot.render(iconStyles.map(style => createElement("button", {
+      key: style, type: "button", className: "demo icon-demo" + (settings.iconStyle === style ? " is-active" : ""), "aria-pressed": settings.iconStyle === style,
+      "data-icon-style": style,
+    }, createElement("span", { className: "tastie-signal", "data-icon": style, "aria-hidden": true, style: { "--signal": "#268157", "--toast-fill": "#ffffff", "--toast-ink": "#000" } },
+      statusIcon(settings.icon === "bell" ? "bell" : "success", style)), names[style])));
+    const props = [settings.iconStyle !== "classic" && `iconStyle="${settings.iconStyle}"`, settings.icon === "bell" && 'icon="bell"'].filter(Boolean);
+    const code = document.getElementById("icon-code");
+    code.textContent = `<Toaster${props.map(p => " " + p).join("")} />`;
+    paint(code);
+  }
+  showIcons();
+
   document.addEventListener("click", event => {
+    const stage = event.target.closest(".demo-stage");
+    if (!stage) return;
     const run = event.target.closest("[data-run]");
-    if (run) runs[run.dataset.run]();
-
-    const spot = event.target.closest("[data-position]");
-    if (spot) {
-      const position = spot.dataset.position;
-      spot.parentElement.querySelectorAll(".demo").forEach(b => b.classList.toggle("is-active", b === spot));
-      document.getElementById("position-code").innerHTML = `<span class="f">&lt;Toaster</span> position=<span class="s">"${position}"</span> /&gt;`;
-      mount(position);
-      tastie.info({ title: "Toast at " + position.replace("-", " "), message: `Set position="${position}" on the Toaster to put every toast here.` });
+    if (run) {
+      runs[run.dataset.run](run);
+      if (run.dataset.run !== "bell") return;
+      settings.icon === "bell" ? tastie.info({ title: "New message", message: "Maya: the hero copy looks great.", icon: "bell" }) : tastie.success("Back to status icons");
+      mount();
+      return;
     }
-
-    const tab = event.target.closest('[role="tab"]');
-    if (tab) {
-      const box = tab.closest(".demo-box");
-      const panels = box.querySelectorAll('[role="tabpanel"]');
-      box.querySelectorAll('[role="tab"]').forEach((t, i) => { t.setAttribute("aria-selected", t === tab); panels[i].hidden = t !== tab; });
+    const style = event.target.closest("[data-icon-style]");
+    if (style) {
+      settings.iconStyle = style.dataset.iconStyle;
+      showIcons();
+      mount();
+      tastie.success({ title: names[settings.iconStyle] + " icons", message: `iconStyle="${settings.iconStyle}"` });
+      return;
+    }
+    const spot = event.target.closest("[data-place]");
+    if (spot) {
+      settings.position = spot.dataset.place;
+      stage.querySelectorAll("[data-place]").forEach(b => { b.classList.toggle("is-active", b === spot); b.setAttribute("aria-pressed", b === spot); });
+      const code = document.getElementById("position-code");
+      code.textContent = `<Toaster position="${settings.position}" />\n\n// Just this toast, wherever the Toaster puts the rest:\ntastie.info({ title: "Copied", position: "bottom-left" });`;
+      paint(code);
+      mount();
+      tastie.info({ title: "Toast at " + settings.position.replace("-", " "), message: `Set position="${settings.position}" on the Toaster to put every toast here.` });
     }
   });
 </script>

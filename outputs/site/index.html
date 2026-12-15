@@ -31,18 +31,18 @@
   <a class="brand" href="#top" aria-label="Tastie home">
     <img class="brand-mark" src="logo.png" alt="" width="37" height="24">tastie
   </a>
-  <nav aria-label="Sections">
-    <a href="#try">Playground</a>
-    <a href="#sounds">Sounds</a>
-    <a href="#install">Install</a>
-    <a href="/docs">Docs</a>
+  <nav aria-label="Site">
+    <a class="nav-section" href="#try">Playground</a>
+    <a class="nav-section" href="#sounds">Sounds</a>
+    <a class="nav-section" href="#install">Install</a>
+    <a href="/docs/">Docs</a>
   </nav>
   <label class="glass-dial" title="Glass: clear to tinted">
     <span class="sr-only">Glass tint</span>
     <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg>
     <input id="glass" type="range" min="0" max="1" step="0.05" value="0.5">
   </label>
-  <span class="version">v0.3.1</span>
+  <a class="version" href="#install" title="Install options">v0.4.0</a>
 </header>
 
 <main id="top" class="rail-wrap" style="--pages: 4">
@@ -53,49 +53,76 @@
     <h1 class="reveal">Toasts with <em>crunch.</em></h1>
     <p class="lede reveal">Spring-loaded React toasts that morph between states and play a tiny synthesized sound.</p>
     <div class="get reveal">
-      <a class="download" href="tastie-0.3.1.tgz" download>Download v0.3.1</a>
-      <button class="cmd glass" type="button" data-copy="npm i tastie" aria-label="Copy npm i tastie">
+      <button class="cmd cmd-main" type="button" data-copy="npm i tastie" aria-label="Copy install command: npm i tastie">
         <span class="cmd-prompt" aria-hidden="true">$</span> npm i tastie
         <span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span>
       </button>
+      <a class="cmd glass" href="/docs/">Read the docs</a>
+    </div>
+    <div class="keys reveal" role="group" aria-labelledby="keys-label">
+      <p id="keys-label" class="keys-label">Press one. It's a real toast.</p>
+      <div class="key-row">
+        <button class="key" type="button" data-hero="publish"><i style="--dot: #8a8a8a"></i>Publish<small>Promise</small></button>
+        <button class="key" type="button" data-hero="upload"><i style="--dot: #3563c9"></i>Upload<small>Progress</small></button>
+        <button class="key" type="button" data-hero="delete"><i style="--dot: #be354a"></i>Delete<small>Undo</small></button>
+        <button class="key" type="button" data-hero="nudge"><i style="--dot: #268157"></i>Nudge<small>Repeats</small></button>
+      </div>
     </div>
   </section>
 
-  <section id="try" class="stage panel">
+  <section id="try" class="stage panel" aria-labelledby="try-title">
     <div class="section-head">
       <p class="kicker">Playground</p>
-      <h2>Fire a toast. <em>Watch it land.</em></h2>
-      <p class="section-note">Pick a type, a spot and a fill. Hover a toast to read the details.</p>
+      <h2 id="try-title">Build a toast. <em>Copy the code.</em></h2>
+      <p class="section-note">Edit the title or details while the toast is visible.</p>
     </div>
     <div id="playground"></div>
   </section>
 
-  <section id="sounds" class="section panel">
+  <section id="sounds" class="section panel" aria-labelledby="sounds-title">
     <div class="section-head" data-reveal>
       <p class="kicker">Sound</p>
-      <h2>Every toast <em>has a sound.</em></h2>
-      <p class="section-note">Seven short cues, synthesized in the browser. No audio files to ship. Tap one to hear it.</p>
+      <h2 id="sounds-title">Every toast <em>has a sound.</em></h2>
+      <p class="section-note">Eight short cues, synthesized in the browser. No audio files to ship. Tap one to hear it.</p>
     </div>
     <div class="cues" role="group" aria-label="Play the sound cues" data-reveal></div>
   </section>
 
-  <section id="install" class="section panel">
+  <section id="install" class="section panel" aria-labelledby="install-title">
     <div class="install glass" data-reveal>
       <div class="install-copy">
         <p class="kicker">Install</p>
-        <h2>Mount once. <em>Toast anywhere.</em></h2>
-        <p class="section-note">Drop in one <code>&lt;Toaster /&gt;</code>, then call <code>tastie.success()</code> from anywhere. The code updates with the last toast you fired.</p>
+        <h2 id="install-title">Mount once. <em>Toast anywhere.</em></h2>
+        <p class="section-note">Drop in one <code>&lt;Toaster /&gt;</code>, then call <code>tastie.success()</code> from anywhere.</p>
       </div>
-      <div id="snippet-slot"></div>
+      <div class="channels">
+        <div class="channel">
+          <p class="channel-head"><span class="badge">Stable</span>0.4.0 on npm</p>
+          <button class="cmd glass" type="button" data-copy="npm i tastie" aria-label="Copy npm i tastie">
+            <span class="cmd-prompt" aria-hidden="true">$</span> npm i tastie
+            <span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span>
+          </button>
+        </div>
+        <div class="channel">
+          <p class="channel-head"><span class="badge badge-archive">Archive</span>0.4.0 from a file</p>
+          <div class="channel-row">
+            <a class="download" href="tastie-0.4.0.tgz" download>Download .tgz</a>
+            <button class="cmd glass" type="button" data-copy="npm i ./tastie-0.4.0.tgz" aria-label="Copy npm i ./tastie-0.4.0.tgz">
+              <span class="cmd-prompt" aria-hidden="true">$</span> npm i ./tastie-0.4.0.tgz
+              <span class="copy-icon" aria-hidden="true"><i class="ic-copy"></i><i class="ic-check"></i></span>
+            </button>
+          </div>
+          <p class="channel-note">Save the archive in your app folder and run the command there. Both options install the same package.</p>
+        </div>
+      </div>
     </div>
   </section>
   </div>
 </main>
 
-
 <footer class="footer">
   <span>Tastie by Joshua Co</span>
-  <span>MIT License</span>
+  <span><a href="/docs/">Docs</a> · MIT License</span>
 </footer>
 
 <p id="announce" class="sr-only" aria-live="polite"></p>
@@ -122,7 +149,7 @@
   const wrap = document.querySelector(".rail-wrap");
   const rail = wrap.querySelector(".rail");
   const pages = [...rail.children];
-  const sideways = matchMedia("(min-width: 861px)");
+  const sideways = matchMedia("(min-width: 1100px) and (min-height: 760px)"); // Same as the rail query in styles.css.
   const span = () => wrap.offsetHeight - innerHeight;
   const slide = () => rail.scrollWidth - rail.clientWidth;
   let placed = 0; // The scrollLeft sync() last set, so the rail's own scroll event can tell it apart.
@@ -153,10 +180,6 @@
   }, { passive: true });
   sync();
 
-  // The playground gets the whole screen: the nav tucks away while it is mostly in view.
-  const nav = document.querySelector(".nav");
-  new IntersectionObserver(([entry]) => nav.classList.toggle("is-tucked", entry.intersectionRatio > .6), { threshold: [0, .6, 1] })
-    .observe(document.getElementById("try"));
 </script>
 </body>
 </html>

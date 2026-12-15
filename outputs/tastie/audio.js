@@ -1,7 +1,10 @@
-const toastCues = {
+// [delay ms, pitch Hz, length ms] per note. Exported for pages that draw the cues; the package entry does not re-export it.
+export const toastCues = {
   loading: { wave: "sine", notes: [[0, 440, 85], [72, 523, 115]] },
   success: { wave: "sine", notes: [[0, 523, 115], [65, 659, 135], [123, 784, 180]] },
   error: { wave: "triangle", notes: [[0, 294, 115], [92, 196, 175]] },
+  // Up a minor third and back: a "heads up" that neither resolves like success nor falls like error.
+  warning: { wave: "triangle", notes: [[0, 587, 85], [104, 698, 85], [208, 587, 150]] },
   delete: { wave: "sine", notes: [[0, 320, 60], [49, 185, 125]] },
   restored: { wave: "sine", notes: [[0, 392, 100], [79, 587, 125], [168, 740, 165]] },
   message: { wave: "sine", notes: [[0, 880, 90], [96, 1175, 170]] },
